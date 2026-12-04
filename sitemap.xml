@@ -104,9 +104,15 @@
   </url>
   <url>
     <loc>https://unimarg.in/knowledge-centre.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://unimarg.in/kc-new-management-institute-india.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://unimarg.in/kc-establishing-private-university-gujarat.html</loc>

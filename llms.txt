@@ -38,6 +38,7 @@ Seven advisory practices, each with a dedicated page:
 
 ## Guides
 
+- [Setting up a new management institute in India](https://unimarg.in/kc-new-management-institute-india.html): a data-led guide for promoters and trusts, using AICTE approval data for 2026-27 (5.14 lakh approved management seats, about a third unfilled), covering supply and demand, MBA vs PGDM, catchment, positioning, placement and admissions
 - [Establishing a private university in Gujarat](https://unimarg.in/kc-establishing-private-university-gujarat.html): who can apply, the conditions, fees, endowment and deadlines
 - [Establishing a private university in Madhya Pradesh](https://unimarg.in/kc-establishing-private-university-madhya-pradesh.html): the approval route after the 2026 amendment (Act 15 of 2026) and the 13 October 2026 rules, including the Rs 5 lakh annual fee and endowment refund
 - [Establishing a private university in Rajasthan](https://unimarg.in/kc-establishing-private-university-rajasthan.html): who can apply, the land and endowment conditions under the 2007 guidelines, the Letter of Intent route, and establishment by a separate Act of the State Legislature
