@@ -20,7 +20,11 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const result = await get('docs/' + slug + '.pdf', { access: 'private' });
+    // Accept the file whether it was stored under docs/ or at the store root.
+    let result = await get('docs/' + slug + '.pdf', { access: 'private' }).catch(() => null);
+    if (!result || result.statusCode !== 200) {
+      result = await get(slug + '.pdf', { access: 'private' }).catch(() => null);
+    }
     if (!result || result.statusCode !== 200) { res.status(404).send('Not found'); return; }
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('X-Content-Type-Options', 'nosniff');
