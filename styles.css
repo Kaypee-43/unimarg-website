@@ -526,3 +526,19 @@ header.scrolled{
   .nav-links .subnav{position:static;display:block;border:0;box-shadow:none;background:transparent;padding:2px 0 4px 14px;min-width:0}
   .nav-links .subnav a{padding:6px 0}
 }
+
+/* ============ Gated download popup ============ */
+.gate-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(22,48,62,.55);backdrop-filter:blur(3px)}
+.gate-overlay.open{display:flex}
+.gate-dialog{background:#fff;border-radius:var(--radius);box-shadow:0 24px 60px rgba(22,48,62,.28);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:30px 28px;position:relative;animation:gate-in .22s ease}
+@keyframes gate-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gate-dialog{animation:none}}
+.gate-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:0;border-radius:999px;background:var(--tint);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer;transition:background .15s}
+.gate-close:hover{background:var(--line)}
+.gate-eyebrow{font-family:var(--display);font-weight:600;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-dark);margin-bottom:8px}
+.gate-dialog h2{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.3rem;line-height:1.25;margin-bottom:8px;padding-right:30px}
+.gate-dialog .gate-sub{color:var(--grey);font-size:.92rem;margin-bottom:18px}
+.gate-dialog form{background:transparent;border:0;box-shadow:none;padding:0}
+.gate-dialog label{margin:12px 0 5px}
+.gate-dialog .btn{margin-top:18px}
+.gate-dialog .form-note{margin-top:12px}
