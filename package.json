@@ -1,0 +1,8 @@
+{
+  "name": "unimarg-website",
+  "private": true,
+  "description": "UniMarg marketing website. Static HTML/CSS/JS with Vercel serverless functions in /api for gated document downloads.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

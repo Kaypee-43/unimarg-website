@@ -42,6 +42,23 @@ Fonts: Bricolage Grotesque (display), Archivo (body), both via Google Fonts.
 
 Connected to Vercel. Any commit pushed to `main` deploys automatically.
 
+## Gated downloads (Knowledge Centre source PDFs)
+
+The guide source PDFs are not public files. They live in a private Vercel Blob
+store and are released only after a visitor submits the lead form once, which
+sets a signed 30-day cookie (`um_gate`). Two serverless functions in `/api`
+handle this: `lead.js` captures the lead (forwards to the existing BD CRM plus
+Formspree) and issues the cookie; `download.js` streams a PDF from Blob only when
+the cookie is valid, else redirects back to the guide. The popup lives in
+`script.js` and the allow-list of documents in `api/_gate.js`.
+
+Required Vercel setup (a code deploy alone will not provision these):
+- A **Blob store** (creates `BLOB_READ_WRITE_TOKEN` automatically).
+- An environment variable **`GATE_SECRET`** (any long random string) used to sign
+  the cookie.
+- The 10 PDFs uploaded into the store, once, via `node scripts/upload-pdfs.mjs`
+  (run it before removing the public `/docs` files; see the script header).
+
 ## SEO / GEO / AEO
 
 Audited with the `seo-geo-aeo` skill. Baseline before fixes: SEO 4/10, GEO 3/10,

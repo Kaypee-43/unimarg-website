@@ -234,3 +234,141 @@ if (form) {
     { threshold: 0 }
   ).observe(hero);
 })();
+
+// ---------- Gated document downloads (Knowledge Centre guides) ----------
+// A visitor submits their details once; the server sets a signed cookie and the
+// PDF streams. After that, every guide PDF downloads with no form. The cookie is
+// the real gate (checked by /api/download); the localStorage flag only decides
+// whether to show the popup, so a stale flag still falls back to the form.
+(() => {
+  const links = document.querySelectorAll('a.kc-dl');
+  const unlockParam = new URLSearchParams(location.search).get('unlock');
+  if (!links.length && !unlockParam) return;
+
+  const FLAG = 'um_gate_ok';
+  const ATTR_KEY = 'um_attr';
+  const LEAD_ENDPOINT = '/api/lead';
+
+  const slugOf = (a) => {
+    try { return new URL(a.href, location.origin).searchParams.get('slug') || ''; }
+    catch (e) { return ''; }
+  };
+
+  const attribution = () => {
+    try { const s = JSON.parse(localStorage.getItem(ATTR_KEY) || 'null'); if (s) return s; } catch (e) {}
+    const p = new URLSearchParams(location.search), g = (k) => p.get(k) || '';
+    const now = { utm_source: g('utm_source'), utm_medium: g('utm_medium'), utm_campaign: g('utm_campaign'),
+      utm_term: g('utm_term'), utm_content: g('utm_content'), gclid: g('gclid'),
+      landing_page: location.pathname, referrer: document.referrer || '' };
+    if (now.gclid && !now.utm_source) { now.utm_source = 'google'; now.utm_medium = 'cpc'; }
+    return now;
+  };
+
+  let pendingSlug = '';
+  const download = (slug) => { if (slug) location.href = '/api/download?slug=' + encodeURIComponent(slug); };
+
+  // Build the popup once, reusing the site's form look.
+  const overlay = document.createElement('div');
+  overlay.className = 'gate-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'gate-title');
+  overlay.innerHTML =
+    '<div class="gate-dialog">' +
+      '<button type="button" class="gate-close" aria-label="Close">&times;</button>' +
+      '<p class="gate-eyebrow">Free download</p>' +
+      '<h2 id="gate-title">Tell us where to send it</h2>' +
+      '<p class="gate-sub">Enter your details once and every source document on our guides unlocks for you.</p>' +
+      '<form id="gate-form" novalidate>' +
+        '<label for="gate-name">Full Name</label>' +
+        '<input id="gate-name" name="name" type="text" placeholder="Your name" required>' +
+        '<label for="gate-org">Organisation / Institution</label>' +
+        '<input id="gate-org" name="org" type="text" placeholder="Trust, university, college or company" required>' +
+        '<label for="gate-email">Email</label>' +
+        '<input id="gate-email" name="email" type="email" placeholder="you@example.com" required>' +
+        '<label for="gate-phone">Phone</label>' +
+        '<input id="gate-phone" name="phone" type="tel" placeholder="+91" required>' +
+        '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px">' +
+          '<input id="gate-consent" name="consent" type="checkbox" required style="margin-top:3px;width:auto">' +
+          '<span>I agree to be contacted by UniMarg and accept the <a href="/privacy-policy.html">Privacy Policy</a>.</span>' +
+        '</label>' +
+        '<button class="btn btn-blue" type="submit">Download PDF</button>' +
+        '<div id="form-err" role="alert"></div>' +
+        '<p class="form-note">Your details go to UniMarg only, to respond to your interest.</p>' +
+      '</form>' +
+    '</div>';
+  document.body.appendChild(overlay);
+
+  const form   = overlay.querySelector('#gate-form');
+  const errBox = overlay.querySelector('#form-err');
+  const btn    = overlay.querySelector('button[type="submit"]');
+  const btnLabel = btn.textContent;
+  const field  = (n) => form.elements.namedItem(n);
+  let lastFocus = null;
+
+  const open = (slug) => {
+    pendingSlug = slug;
+    lastFocus = document.activeElement;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    errBox.style.display = 'none';
+    setTimeout(() => field('name').focus(), 30);
+  };
+  const close = () => {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+
+  overlay.querySelector('.gate-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) close(); });
+
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const slug = slugOf(a);
+    if (!slug) return;                       // leave anything unexpected alone
+    if (localStorage.getItem(FLAG) === '1') return; // already unlocked: let it download
+    e.preventDefault();
+    open(slug);
+  }));
+
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const phoneOk = (v) => v.replace(/[^\d]/g, '').length >= 7;
+  const fail = (m) => { errBox.textContent = m; errBox.style.display = 'block'; };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.style.display = 'none';
+    if (field('_gotcha').value) return;
+
+    const name = field('name').value.trim(), org = field('org').value.trim();
+    const phone = field('phone').value.trim(), email = field('email').value.trim();
+    if (!name)            return fail('Please enter your name.');
+    if (!org)             return fail('Please enter your organisation or institution.');
+    if (!phoneOk(phone))  return fail('Please enter a valid phone number.');
+    if (!emailOk(email))  return fail('Please enter a valid email address.');
+    if (!field('consent').checked) return fail('Please tick the box to agree to be contacted.');
+
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const res = await fetch(LEAD_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, org, phone, email, consent: true, slug: pendingSlug, attribution: attribution() })
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || 'failed');
+      localStorage.setItem(FLAG, '1');
+      if (window.gtag) gtag('event', 'conversion', { send_to: 'AW-18480187105/O8MGCOzZkokdEOGNhexE', value: 0, currency: 'INR' });
+      close();
+      download(pendingSlug);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = btnLabel;
+      fail(err.message && err.message !== 'failed' ? err.message
+        : 'Something went wrong. Please email info@unimarg.in or call 079 3582 1805.');
+    }
+  });
+
+  // Returning here after an expired/invalid cookie: reopen the form for that file.
+  if (unlockParam) { localStorage.removeItem(FLAG); open(unlockParam); }
+})();
