@@ -15,7 +15,18 @@
     { "source": "/about-us", "destination": "/about.html", "permanent": true },
     { "source": "/contact-us", "destination": "/contact.html", "permanent": true },
     { "source": "/case-studies.html", "destination": "/knowledge-centre.html", "permanent": true },
-    { "source": "/case-studies", "destination": "/knowledge-centre.html", "permanent": true }
+    { "source": "/case-studies", "destination": "/knowledge-centre.html", "permanent": true },
+
+    { "source": "/docs/rajasthan-private-university-guidelines-2007.pdf", "destination": "/kc-establishing-private-university-rajasthan.html", "permanent": true },
+    { "source": "/docs/rajasthan-private-universities-repeal-act-2007.pdf", "destination": "/kc-establishing-private-university-rajasthan.html", "permanent": true },
+    { "source": "/docs/mp-private-university-act-2007.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
+    { "source": "/docs/mp-private-university-amendment-act-2026.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
+    { "source": "/docs/mp-private-university-rules-amendment-2026.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
+    { "source": "/docs/chhattisgarh-private-universities-act-2005.pdf", "destination": "/kc-establishing-private-university-chhattisgarh.html", "permanent": true },
+    { "source": "/docs/chhattisgarh-private-universities-amendment-bill-2026.pdf", "destination": "/kc-establishing-private-university-chhattisgarh.html", "permanent": true },
+    { "source": "/docs/gujarat-private-universities-act-2009.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true },
+    { "source": "/docs/gujarat-private-universities-rules-2020.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true },
+    { "source": "/docs/gujarat-private-universities-amendment-rules-2026.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true }
   ],
   "headers": [
     {
