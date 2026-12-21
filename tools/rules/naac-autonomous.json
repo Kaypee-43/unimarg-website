@@ -8,193 +8,193 @@
       "id": 1,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Courses with documented outcome mapping (%)",
+      "label": "What percentage of your courses have documented learning outcomes mapped to programme outcomes?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Share of courses with written outcome mapping on file. Enter a number from 0 to 100. Leave blank if unknown; enter 0 only if none."
     },
     {
       "id": 2,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Industry feedback reflected in curriculum",
+      "label": "Is feedback from industry reflected in your curriculum design or revision?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Employer or industry inputs documented and linked to curriculum changes."
     },
     {
       "id": 3,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Approved revisions tracked",
+      "label": "Are approved curriculum revisions tracked with the relevant approvals on record?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Board of Studies or Academic Council approvals held for each revision."
     },
     {
       "id": 4,
       "domain": "2 Faculty",
       "subdomain": "2 Faculty",
-      "label": "Sanctioned full-time posts filled (%)",
+      "label": "What percentage of sanctioned full-time faculty posts are currently filled?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Filled full-time posts divided by sanctioned posts, as at today. Enter 0 to 100."
     },
     {
       "id": 5,
       "domain": "2 Faculty",
       "subdomain": "2 Faculty",
-      "label": "Faculty retained from previous year (%)",
+      "label": "What percentage of faculty from the previous year have been retained this year?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Faculty continuing from last year as a share of last year's faculty. Enter 0 to 100."
     },
     {
       "id": 6,
       "domain": "2 Faculty",
       "subdomain": "2 Faculty",
-      "label": "Staff development outcomes recorded",
+      "label": "Does your institution record the outcomes of staff development and training activities?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Documented results of faculty and staff training, with attendance and follow-up on file."
     },
     {
       "id": 7,
       "domain": "3 Facilities",
       "subdomain": "3 Facilities",
-      "label": "Accessible facilities inspected",
+      "label": "Are your facilities periodically inspected for accessibility for persons with disabilities?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Ramps, lifts, signage and similar, with dated inspection records."
     },
     {
       "id": 8,
       "domain": "3 Facilities",
       "subdomain": "3 Facilities",
-      "label": "Learning resources and usage recorded",
+      "label": "Does your institution maintain records of library and learning resources and their usage?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Holdings, e-resources and usage or footfall data kept up to date."
     },
     {
       "id": 9,
       "domain": "4 Finance",
       "subdomain": "4 Finance",
-      "label": "Audited accounts available",
+      "label": "Are audited financial statements available for the recent financial years?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Externally audited accounts, signed and on file."
     },
     {
       "id": 10,
       "domain": "4 Finance",
       "subdomain": "4 Finance",
-      "label": "Budget risks reviewed",
+      "label": "Does your institution periodically review financial and budget risks?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Documented review of financial risks and mitigation, for example in a finance committee."
     },
     {
       "id": 11,
       "domain": "5 Teaching",
       "subdomain": "5 Teaching",
-      "label": "Courses with assessment rubrics (%)",
+      "label": "What percentage of your courses use documented assessment rubrics?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Courses with written marking rubrics as a share of all courses. Enter 0 to 100."
     },
     {
       "id": 12,
       "domain": "5 Teaching",
       "subdomain": "5 Teaching",
-      "label": "Student feedback acted on",
+      "label": "Does your institution collect student feedback and act on it with documented follow-up?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Feedback gathered, analysed and linked to actions taken."
     },
     {
       "id": 13,
       "domain": "5 Teaching",
       "subdomain": "5 Teaching",
-      "label": "Learning support effectiveness reviewed",
+      "label": "Does your institution review how effective its academic and learning support services are?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Remedial, mentoring or counselling support, with evidence that effectiveness is reviewed."
     },
     {
       "id": 14,
       "domain": "6 Engagement",
       "subdomain": "6 Engagement",
-      "label": "Community engagement outcomes recorded",
+      "label": "Does your institution record the outcomes of its community engagement and extension activities?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Outreach and extension work with documented outcomes, not just participation."
     },
     {
       "id": 15,
       "domain": "7 Governance",
       "subdomain": "7 Governance",
-      "label": "Quality review decisions tracked",
+      "label": "Are decisions from internal quality reviews tracked through to completion?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "IQAC or quality-cell decisions with status and closure recorded. IQAC is the Internal Quality Assurance Cell."
     },
     {
       "id": 16,
       "domain": "7 Governance",
       "subdomain": "7 Governance",
-      "label": "Grievance closure documented",
+      "label": "Does your institution document the receipt and closure of grievances?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Student and staff grievances logged, with resolution and closure dates."
     },
     {
       "id": 17,
       "domain": "8 Outcomes",
       "subdomain": "8 Outcomes",
-      "label": "Cohort graduating on time (%)",
+      "label": "What percentage of a student cohort graduates within the normal programme duration?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "On-time graduates as a share of the entering cohort. Enter 0 to 100."
     },
     {
       "id": 18,
       "domain": "8 Outcomes",
       "subdomain": "8 Outcomes",
-      "label": "Graduates with verified destinations (%)",
+      "label": "What percentage of your graduates have a verified destination, such as employment or higher study?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Graduates with confirmed placement, higher study or self-employment, as a share of those graduating. Enter 0 to 100."
     },
     {
       "id": 19,
       "domain": "8 Outcomes",
       "subdomain": "8 Outcomes",
-      "label": "Alumni feedback reviewed",
+      "label": "Does your institution collect and review feedback from its alumni?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Alumni surveys or inputs that are analysed and used."
     },
     {
       "id": 20,
       "domain": "8 Outcomes",
       "subdomain": "8 Outcomes",
-      "label": "Student achievement records maintained",
+      "label": "Does your institution maintain records of notable student achievements?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Awards, competitions, publications and similar, documented centrally."
     },
     {
       "id": 21,
       "domain": "9 Research",
       "subdomain": "9 Research",
-      "label": "Publication records verified",
+      "label": "Are your faculty research publication records verified for accuracy?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Publications checked against indexing databases, with duplicates removed."
     },
     {
       "id": 22,
       "domain": "9 Research",
       "subdomain": "9 Research",
-      "label": "Research grant records reconciled",
+      "label": "Are your research grant records reconciled against sanctioned amounts and expenditure?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Grants received and spent, reconciled with sanction letters and accounts."
     },
     {
       "id": 23,
       "domain": "10 Sustainability",
       "subdomain": "10 Sustainability",
-      "label": "Water and waste audit actions tracked",
+      "label": "Does your institution track actions arising from water and waste audits?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Green or environment audit findings with follow-up actions recorded."
     },
     {
       "id": 24,
       "domain": "10 Sustainability",
       "subdomain": "10 Sustainability",
-      "label": "Local sustainability impact documented",
+      "label": "Does your institution document the local impact of its sustainability initiatives?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Energy, water or waste initiatives with evidence of local outcomes."
     }
   ]
 }

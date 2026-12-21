@@ -121,3 +121,11 @@
 /* focus visibility (keyboard a11y) */
 .rc-card:focus-visible,.rc-seg button:focus-visible,.rc-num .unkbtn:focus-visible,.rc-card.lg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .rc-dial{forced-color-adjust:none}
+
+/* ---- meta, domain counts, completeness ---- */
+.rc-meta{font-size:.84rem;color:var(--grey);margin:0 0 14px}
+.rc-domhdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rc-domcount{font-family:var(--sans);font-weight:600;font-size:.8rem;color:var(--grey)}
+.rc-covrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.rc-covhead{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;color:var(--ink)}
+.rc-ctamsg{color:#BFE3F4;font-size:.92rem;margin:12px 0 0;min-height:1em}

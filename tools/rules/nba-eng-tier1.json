@@ -8,169 +8,169 @@
       "id": 1,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Programme objectives reviewed with stakeholders",
+      "label": "Are your programme educational objectives reviewed with stakeholders such as employers and alumni?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Programme objectives revisited with industry, alumni and faculty, with records. For NBA these are the Programme Educational Objectives."
     },
     {
       "id": 2,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Courses mapped to outcomes",
+      "label": "Are your courses mapped to the defined course and programme outcomes?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Course outcomes linked to programme outcomes in a documented mapping. CO means Course Outcome, PO means Programme Outcome."
     },
     {
       "id": 3,
       "domain": "1 Curriculum",
       "subdomain": "1 Curriculum",
-      "label": "Curriculum revisions approved",
+      "label": "Have your curriculum revisions been formally approved by the competent academic body?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Approvals by Board of Studies or Academic Council held on file."
     },
     {
       "id": 4,
       "domain": "2 Teaching",
       "subdomain": "2 Teaching",
-      "label": "Active learning evidenced",
+      "label": "Is the use of active or student-centred learning methods evidenced in your teaching?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Project work, problem-based or experiential methods, with documentation."
     },
     {
       "id": 5,
       "domain": "2 Teaching",
       "subdomain": "2 Teaching",
-      "label": "Internship learning reviewed",
+      "label": "Does your institution review the learning outcomes of student internships?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Internship or training outcomes assessed and recorded, not just completion."
     },
     {
       "id": 6,
       "domain": "3 Assessment",
       "subdomain": "3 Assessment",
-      "label": "Courses with mapped assessment items (%)",
+      "label": "What percentage of your courses have assessment items mapped to course outcomes?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Courses whose questions or tasks are linked to course outcomes, as a share of all courses. Enter 0 to 100."
     },
     {
       "id": 7,
       "domain": "3 Assessment",
       "subdomain": "3 Assessment",
-      "label": "CO attainment calculated",
+      "label": "Does your institution calculate the attainment of course outcomes?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Course Outcome attainment computed from assessment data, with a defined method."
     },
     {
       "id": 8,
       "domain": "3 Assessment",
       "subdomain": "3 Assessment",
-      "label": "Programme attainment reviewed",
+      "label": "Is the attainment of programme outcomes reviewed by your institution?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Programme Outcome attainment analysed and reviewed by faculty."
     },
     {
       "id": 9,
       "domain": "4 Students",
       "subdomain": "4 Students",
-      "label": "Intake filled (%)",
+      "label": "What percentage of your sanctioned intake is filled?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Admitted students as a share of sanctioned intake for the programme. Enter 0 to 100."
     },
     {
       "id": 10,
       "domain": "4 Students",
       "subdomain": "4 Students",
-      "label": "Entrants completing on time (%)",
+      "label": "What percentage of entrants complete the programme within the normal duration?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "On-time completers as a share of the entering batch. Enter 0 to 100."
     },
     {
       "id": 11,
       "domain": "4 Students",
       "subdomain": "4 Students",
-      "label": "Graduates with verified destinations (%)",
+      "label": "What percentage of your graduates have a verified destination, such as employment or higher study?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Graduates with confirmed placement, higher study or self-employment, as a share of those graduating. Enter 0 to 100."
     },
     {
       "id": 12,
       "domain": "5 Faculty",
       "subdomain": "5 Faculty",
-      "label": "Faculty roster reconciled to SAR",
+      "label": "Is your faculty roster reconciled with the data reported in the self-assessment report?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Faculty list matched to the figures in the SAR. SAR is the Self-Assessment Report submitted to NBA."
     },
     {
       "id": 13,
       "domain": "5 Faculty",
       "subdomain": "5 Faculty",
-      "label": "Cadre and qualifications documented",
+      "label": "Are faculty cadre ratios and qualifications documented?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Professor, Associate and Assistant Professor mix and qualifications on record."
     },
     {
       "id": 14,
       "domain": "6 Contributions",
       "subdomain": "6 Contributions",
-      "label": "Research outputs verified",
+      "label": "Are your faculty research outputs verified and recorded?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Publications, patents and projects checked and held centrally."
     },
     {
       "id": 15,
       "domain": "6 Contributions",
       "subdomain": "6 Contributions",
-      "label": "Faculty industry contributions documented",
+      "label": "Are faculty contributions to industry and the profession documented?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Consultancy, professional bodies and industry work, with evidence."
     },
     {
       "id": 16,
       "domain": "7 Facilities",
       "subdomain": "7 Facilities",
-      "label": "Laboratories available with usage records",
+      "label": "Are the required laboratories available with records of their usage?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Labs for the programme, with utilisation or logbook records."
     },
     {
       "id": 17,
       "domain": "7 Facilities",
       "subdomain": "7 Facilities",
-      "label": "Technical support and safety reviewed",
+      "label": "Are technical support arrangements and laboratory safety periodically reviewed?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Technician support and safety measures, with dated reviews."
     },
     {
       "id": 18,
       "domain": "8 Improvement",
       "subdomain": "8 Improvement",
-      "label": "Changes linked to attainment gaps",
+      "label": "Are improvements linked to identified gaps in outcome attainment?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Actions traceable to specific attainment shortfalls, documented."
     },
     {
       "id": 19,
       "domain": "8 Improvement",
       "subdomain": "8 Improvement",
-      "label": "Impact of previous actions measured",
+      "label": "Does your institution measure the impact of improvement actions taken earlier?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Before and after evidence that earlier actions worked."
     },
     {
       "id": 20,
       "domain": "9 Governance",
       "subdomain": "9 Governance",
-      "label": "Mentoring records reviewed",
+      "label": "Are student mentoring records maintained and reviewed?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Faculty mentoring of students, documented and periodically reviewed."
     },
     {
       "id": 21,
       "domain": "9 Governance",
       "subdomain": "9 Governance",
-      "label": "Governance and budget decisions tracked",
+      "label": "Are governance and budget decisions tracked through to implementation?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Committee decisions on governance and finance, with status recorded."
     }
   ]
 }

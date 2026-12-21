@@ -26,6 +26,7 @@
   var SERVICES = ['As-Is Study','Accreditation support','NIRF improvement','Institutional establishment',
     'Admissions and outreach','Strategic advisory','Not sure yet'];
 
+  var PROD = location.hostname === 'unimarg.in' || location.hostname === 'www.unimarg.in';
   var qp = new URLSearchParams(location.search);
   var mode = (qp.get('f') || 'naac').toLowerCase();
   var state = { selected: [], manifests: {}, gates: {}, answers: {}, gateAns: {}, profile: {}, idx: 0, seg: 0 };
@@ -106,7 +107,7 @@
 
   // segments: for each selected profile -> gate then questions; then contact
   function renderSegment(){
-    if (state.idx >= state.selected.length){ return renderContact(); }
+    if (state.idx >= state.selected.length){ return renderCompleteness(); }
     if (state.seg===0) return renderGate();
     return renderQuestions();
   }
@@ -151,28 +152,36 @@
   // ---------- QUESTIONS ----------
   function renderQuestions(){
     var sel=state.selected[state.idx], m=state.manifests[sel.slug], ans=state.answers[sel.slug];
+    var qN=m.items.length, estMin=Math.max(3,Math.round(qN*0.4));
     var host=el('div'); var head=mode==='combined'?('<p class="rc-sub">'+esc(FW[sel.key].label)+' \u2014 '+esc(sel.cat)+' ('+(state.idx+1)+' of '+state.selected.length+')</p>'):'';
     host.innerHTML=stepsBar(2)+'<div class="rc-panel"><h2>'+esc(FW[sel.key].label)+' readiness questions</h2>'+head+
+      '<p class="rc-meta">'+qN+' questions \u2022 about '+estMin+' minutes \u2022 covering '+[...new Set(m.items.map(function(x){return x.domain;}))].length+' areas</p>'+
       '<div class="rc-progwrap"><span>Assessment completion</span><span id="ppct">'+progressPct()+'%</span></div><div class="rc-progress"><i id="pbar"></i></div>'+
-      '<p class="rc-sub">Answer with your latest figures. Leave anything you do not have as <b>Unknown</b>; a blank never counts against you. Enter 0 only for a true zero.</p>'+
+      '<p class="rc-sub">Answer with your latest figures. Choose Information unavailable for anything you do not have; a blank never counts against you. Enter 0 only for a true zero. Use figures from your most recent completed year unless a question says otherwise.</p>'+
       '<div id="qlist"></div><div class="rc-actions"><button class="btn btn-ghost" id="qback">Back</button><button class="btn btn-blue" id="qnext">'+(state.idx===state.selected.length-1?'Continue to your details':'Next framework')+'</button></div></div>';
     app.innerHTML=''; app.appendChild(host);
     var qlist=host.querySelector('#qlist'), lastGroup='';
-    function upd(){ host.querySelector('#ppct').textContent=progressPct()+'%'; host.querySelector('#pbar').style.width=progressPct()+'%'; }
+    var domTotals={}; m.items.forEach(function(it){ domTotals[it.domain]=(domTotals[it.domain]||0)+1; });
+    var domCountEls={};
+    function updDomains(){ var seen={}; m.items.forEach(function(it){ if(ans[it.id]!=null&&ans[it.id]!=='') seen[it.domain]=(seen[it.domain]||0)+1; });
+      Object.keys(domCountEls).forEach(function(d){ domCountEls[d].textContent=(seen[d]||0)+'/'+domTotals[d]; }); }
+    function upd(){ state.dirty=true; host.querySelector('#ppct').textContent=progressPct()+'%'; host.querySelector('#pbar').style.width=progressPct()+'%'; updDomains(); }
     m.items.forEach(function(it){
-      if (it.domain!==lastGroup){ lastGroup=it.domain; qlist.appendChild(el('div','rc-domhdr',esc(String(it.domain).replace(/^\d+\s*/,'')))); }
+      if (it.domain!==lastGroup){ lastGroup=it.domain;
+        var h=el('div','rc-domhdr'); h.innerHTML='<span>'+esc(String(it.domain).replace(/^\d+\s*/,''))+'</span><span class="rc-domcount"></span>';
+        qlist.appendChild(h); domCountEls[it.domain]=h.querySelector('.rc-domcount'); }
       var w=el('div','rc-q'); var cur=ans[it.id];
       var hdr='<span class="q-label">'+esc(it.label)+'</span><div class="q-hint">'+esc(it.hint)+'</div>';
       if (it.inputType==='stage'){
-        var opts=[['2','In place'],['1','Partial'],['0','Not in place']];
+        var opts=[['2','Fully implemented with supporting records'],['1','Partially implemented'],['0','Not implemented']];
         w.innerHTML=hdr+'<div class="rc-seg">'+opts.map(function(o){return '<button type="button" data-v="'+o[0]+'" class="'+(String(cur)===o[0]?'on':'')+'">'+o[1]+'</button>';}).join('')+
-          '<button type="button" data-v="unk" class="unk'+(cur==null?'':'')+'">Unknown</button></div>';
+          '<button type="button" data-v="unk" class="unk'+(cur==null?'':'')+'">Information unavailable</button></div>';
         w.querySelectorAll('.rc-seg button').forEach(function(b){ b.addEventListener('click',function(){
           w.querySelectorAll('.rc-seg button').forEach(function(x){x.classList.remove('on');});
           var v=b.getAttribute('data-v'); if(v==='unk'){ delete ans[it.id]; b.classList.add('on'); } else { ans[it.id]=Number(v); b.classList.add('on'); } upd(); }); });
       } else {
         var unit=it.inputType==='percent'?'%':(it.inputType==='ratio'?':1':'');
-        w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Unknown</button></div>';
+        w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Information unavailable</button></div>';
         var inp=w.querySelector('input'),unk=w.querySelector('.unkbtn');
         inp.addEventListener('input',function(){ if(inp.value===''){delete ans[it.id];} else {ans[it.id]=Number(inp.value);} unk.classList.remove('on'); upd(); });
         unk.addEventListener('click',function(){ delete ans[it.id]; inp.value=''; unk.classList.add('on'); upd(); });
@@ -182,6 +191,39 @@
     upd();
     host.querySelector('#qback').addEventListener('click',prevSeg);
     host.querySelector('#qnext').addEventListener('click',nextSeg);
+  }
+
+  // ---------- COMPLETENESS GATE ----------
+  var COVMSG={
+    insufficient:{cls:'b-significant',t:'Not enough information yet. Please add more detail before continuing.'},
+    observations:{cls:'b-review',t:'You will receive preliminary qualitative observations only.'},
+    limited:{cls:'b-good',t:'Coverage is sufficient, though limited. Your view will say so.'},
+    full:{cls:'b-strong',t:'Coverage is sufficient for a full indicative view.'}
+  };
+  async function renderCompleteness(){
+    var host=el('div');
+    host.innerHTML=stepsBar(2)+'<div class="rc-panel"><h2>Check your coverage</h2>'+
+      '<p class="rc-sub">We check how complete your answers are before showing results. This does not reveal any score.</p>'+
+      '<div id="covlist"><p class="rc-sub">Checking\u2026</p></div><div class="rc-err" id="coverr"></div>'+
+      '<div class="rc-actions"><button class="btn btn-ghost" id="covback">Back to questions</button><span id="covnext"></span></div></div>';
+    app.innerHTML=''; app.appendChild(host);
+    host.querySelector('#covback').addEventListener('click',function(){ state.idx=state.selected.length-1; state.seg=1; renderSegment(); });
+    var out;
+    try{
+      var r=await fetch('/api/precheck',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ profiles:state.selected.map(function(s){return s.slug;}), answers:state.answers })});
+      out=await r.json(); if(!r.ok||!out.ok) throw new Error(out.error||'failed');
+    }catch(e){ host.querySelector('#coverr').textContent='Could not check coverage. Please try again.'; host.querySelector('#coverr').style.display='block'; return; }
+    var rows=out.results.map(function(r){ var m=COVMSG[r.band]||COVMSG.observations;
+      var miss=(r.band!=='full'&&r.missingDomains&&r.missingDomains.length)?'<div class="rc-note">Areas with no answers yet: '+r.missingDomains.map(esc).join(', ')+'</div>':'';
+      return '<div class="rc-covrow"><div class="rc-covhead"><span>'+esc(r.framework)+' \u2014 '+esc(r.category)+'</span><span class="rc-badge '+m.cls+'">'+r.coverage+'% coverage</span></div><div class="rc-note">'+m.t+'</div>'+miss+'</div>'; }).join('');
+    host.querySelector('#covlist').innerHTML=rows;
+    var slot=host.querySelector('#covnext');
+    if (out.proceed){ var b=el('button','btn btn-blue'); b.textContent='Continue to your details'; b.addEventListener('click',renderContact); slot.appendChild(b); }
+    else {
+      host.querySelector('#covlist').insertAdjacentHTML('beforeend','<div class="rc-notice">One or more assessments need more information before we can prepare a reliable view. Please go back and add detail, or request a consultation and our team will help.</div>');
+      var c=el('a','btn btn-gold'); c.href='/contact.html#enquiry'; c.textContent='Request a consultation instead'; slot.appendChild(c);
+    }
   }
 
   // ---------- CONTACT ----------
@@ -204,7 +246,7 @@
       '<label class="rc-consent full"><input type="checkbox" name="consultConsent"> I would like a consultation about my results.</label>'+
       '<label class="rc-consent full"><input type="checkbox" name="marketingConsent"> UniMarg may send me relevant updates and resources.</label>'+
       '<label class="rc-consent full"><input type="checkbox" name="asIsInterest"> I am interested in a professional As-Is Study.</label>'+
-      '<div class="rc-privacy full">Why we ask: your contact details let us share and discuss your results. We store only aggregate institutional figures and your contact details, never student records. Marketing and consultation permissions are separate and optional. You can ask us to delete your data at any time.</div>'+
+      '<div class="rc-privacy full">What we collect: your name, designation, institution and contact details, and the aggregate figures you enter. Why: to generate your readiness snapshot and, only with your permission, to discuss it or send updates. We never collect student records. Retention: up to 24 months, or until you ask us to delete it sooner. Your data is handled by UniMarg and the service providers that run our lead management and email, and it is never sold. You can ask to access or delete your data any time at info@unimarg.in. The marketing and consultation permissions below are separate and optional. Full details are in our <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>.</div>'+
       '</form><div class="rc-err" id="cerr"></div>'+
       '<div class="rc-actions"><button class="btn btn-ghost" id="cback">Back</button><button class="btn btn-blue" id="csubmit">View my results</button></div></div>';
     app.innerHTML=''; app.appendChild(host);
@@ -237,7 +279,7 @@
           answers:state.answers, gates:state.gateAns, contact:c, attribution:attribution() })});
       var out=await res.json().catch(function(){return{};});
       if(!res.ok||!out.ok) throw new Error(out.error||'failed');
-      if(window.gtag) gtag('event','conversion',{send_to:'AW-18480187105/O8MGCOzZkokdEOGNhexE',value:0,currency:'INR'});
+      if(PROD && window.gtag) gtag('event','conversion',{send_to:'AW-18480187105/O8MGCOzZkokdEOGNhexE',value:0,currency:'INR'});
       renderResults(out);
     }catch(e){ btn.disabled=false; btn.textContent='View my results'; fail(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please email info@unimarg.in or call 079 3582 1805.'); }
   }
@@ -245,22 +287,32 @@
   // ---------- RESULTS ----------
   var BANDCLS={'Strong':'b-strong','Good':'b-good','Moderate':'b-moderate','Improvement required':'b-improvement','Significant improvement required':'b-significant'};
   function renderResults(out){
+    state.done=true; state.dirty=false;
     var host=el('div');
     var cards=out.results.map(function(r){ return resultCard(r); }).join('');
     host.innerHTML=stepsBar(4)+
       '<div class="rc-reshead"><div><h2 style="margin-bottom:2px">'+esc(out.institution)+'</h2>'+
       '<p class="rc-sub">Readiness snapshot \u2014 Ref '+esc(out.rid)+' \u2014 '+esc(out.date)+'</p></div>'+
       '<a class="btn btn-gold" href="/api/report" id="pdf">Download one-page PDF</a></div>'+
+      (out.test?'<div class="rc-notice">Preview test mode. This submission did not create a live CRM lead, send an email alert or record a production conversion.</div>':'')+
       '<div class="rc-resgrid">'+cards+'</div>'+
       '<div class="rc-cta"><h3>Ready to take the next step?</h3>'+
-      '<p>Your preliminary snapshot highlights where your institution can strengthen its preparedness. A UniMarg As-Is Study provides criterion-wise analysis, documentary verification, benchmarking and a customised improvement roadmap.</p>'+
-      '<div class="btns"><a class="btn btn-blue" href="'+ctaLink(out,'As-Is Study')+'">Request a detailed As-Is Study</a>'+
-      '<a class="btn btn-ghost" href="'+ctaLink(out,'Expert consultation')+'">Schedule an expert consultation</a></div></div>'+
+      '<p>Your preliminary snapshot highlights where your institution can strengthen its preparedness. A UniMarg As-Is Study provides criterion-wise analysis, documentary verification, benchmarking and a customised improvement roadmap. Your details are already with us, so one tap is enough.</p>'+
+      '<div class="btns"><button class="btn btn-gold" data-interest="asis">Request a detailed As-Is Study</button>'+
+      '<button class="btn btn-blue" data-interest="consult">Schedule an expert consultation</button>'+
+      '<button class="btn btn-ghost" data-interest="discuss">Discuss my assessment</button></div>'+
+      '<p class="rc-ctamsg" id="ctamsg" role="status"></p></div>'+
       '<p class="rc-disclaim">This preliminary assessment is an independent advisory tool developed by UniMarg using selected indicators and self-declared institutional information. It does not constitute an official accreditation decision, regulatory certification, ranking prediction or guarantee of accreditation, and does not imply affiliation with NAAC, NBA, UGC, AICTE, NIRF or the Ministry of Education. Final decisions remain with the respective authorised bodies.</p>';
     app.innerHTML=''; app.appendChild(host);
+    var msg=host.querySelector('#ctamsg');
+    host.querySelectorAll('[data-interest]').forEach(function(b){ b.addEventListener('click',async function(){
+      var k=b.getAttribute('data-interest'); host.querySelectorAll('[data-interest]').forEach(function(x){x.disabled=true;});
+      try{ await fetch('/api/interest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({interest:k})});
+        if(PROD && window.gtag) gtag('event','readiness_interest',{interest:k});
+        msg.textContent='Thank you. Our team will contact you shortly about this.'; }
+      catch(e){ msg.textContent='Please call 079 3582 1805 or email info@unimarg.in and we will help.'; host.querySelectorAll('[data-interest]').forEach(function(x){x.disabled=false;}); } }); });
     window.scrollTo(0,0);
   }
-  function ctaLink(out,svc){ var q=new URLSearchParams({topic:'accreditation-regulatory-approvals'}); return '/contact.html?'+q.toString()+'#enquiry'; }
   function resultCard(r){
     var badge, bcls, dial='';
     if (r.status==='warning'){ badge='Eligibility warning'; bcls='b-warn'; }
@@ -284,5 +336,6 @@
       '<div class="rc-note">Improvement potential: '+esc(r.potential)+'</div></div>';
   }
 
+  window.addEventListener('beforeunload', function (e) { if (state.dirty && !state.done) { e.preventDefault(); e.returnValue = ''; } });
   renderSelect();
 })();

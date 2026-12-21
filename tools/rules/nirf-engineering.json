@@ -8,193 +8,193 @@
       "id": 1,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Student Strength",
-      "label": "Intake records reconciled",
+      "label": "Are your student intake records reconciled across official sources?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Admitted numbers matched to approved intake and regulatory filings."
     },
     {
       "id": 2,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Student Strength",
-      "label": "Enrolment by level reconciled",
+      "label": "Is enrolment reconciled by programme level, such as UG, PG and doctoral?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Students counted by level and matched to official records."
     },
     {
       "id": 3,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Faculty-Student Ratio",
-      "label": "Eligible students per counted faculty",
+      "label": "What is your student to faculty ratio, as students per faculty member?",
       "inputType": "ratio",
-      "hint": "Enter students per qualifying full-time faculty (for example 18 means 18:1). Leave blank if unknown."
+      "hint": "Eligible students divided by regular faculty counted under the norms. Enter the number of students per one faculty member, for example 15 for 15 to 1."
     },
     {
       "id": 4,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Faculty Qualification",
-      "label": "FRA per category definition (%)",
+      "label": "What is your faculty with the required advanced qualification, as a percentage?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Faculty meeting the qualification norm as a share of required faculty, per the applicable NIRF category definition. Enter 0 to 100."
     },
     {
       "id": 5,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Faculty Experience",
-      "label": "Faculty experience bands reconciled",
+      "label": "Are faculty experience levels reconciled and documented?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Years of experience bands recorded and verifiable."
     },
     {
       "id": 6,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Financial Resources",
-      "label": "Capital expenditure reconciled",
+      "label": "Is your capital expenditure reconciled against audited accounts?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Spend on infrastructure and equipment matched to audited figures."
     },
     {
       "id": 7,
       "domain": "Teaching, Learning & Resources",
       "subdomain": "Teaching, Learning & Resources: Financial Resources",
-      "label": "Operating expenditure reconciled",
+      "label": "Is your operating expenditure reconciled against audited accounts?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Salaries, seminars and operational spend matched to audited figures."
     },
     {
       "id": 8,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Publications",
-      "label": "Publication identifiers checked",
+      "label": "Are publication identifiers, such as DOIs, checked for your research records?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Each publication verified by a unique identifier. A DOI is a Digital Object Identifier."
     },
     {
       "id": 9,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Publications",
-      "label": "Author affiliations reconciled",
+      "label": "Are author affiliations reconciled so publications are correctly attributed to your institution?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Affiliation checked so only your institution's output is counted."
     },
     {
       "id": 10,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Quality of Publications",
-      "label": "Citation source coverage checked",
+      "label": "Is the source coverage of your citation data checked, for example Scopus or Web of Science?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Citations drawn from a defined database, with coverage verified."
     },
     {
       "id": 11,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Quality of Publications",
-      "label": "Duplicate records resolved",
+      "label": "Are duplicate publication or citation records identified and resolved?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Repeated entries removed so counts are not inflated."
     },
     {
       "id": 12,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: IPR & Patents",
-      "label": "Published and granted patent records separated",
+      "label": "Are published patents and granted patents recorded separately?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Patents filed or published kept distinct from patents granted."
     },
     {
       "id": 13,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Projects & Professional Practice",
-      "label": "Sponsored receipts reconciled",
+      "label": "Are sponsored research receipts reconciled against sanctioned projects?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Funds received for sponsored research matched to sanction letters."
     },
     {
       "id": 14,
       "domain": "Research & Professional Practice",
       "subdomain": "Research & Professional Practice: Projects & Professional Practice",
-      "label": "Professional practice income classified",
+      "label": "Is income from consultancy and professional practice classified correctly?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Consultancy earnings separated and recorded per the required definition."
     },
     {
       "id": 15,
       "domain": "Graduation Outcomes",
       "subdomain": "Graduation Outcomes: University Examinations",
-      "label": "Ng per category definition (%)",
+      "label": "What is your number of graduating students relative to the category definition, as a percentage?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Graduating students counted per the applicable NIRF category definition, as a percentage. Enter 0 to 100."
     },
     {
       "id": 16,
       "domain": "Graduation Outcomes",
       "subdomain": "Graduation Outcomes: Placement & Higher Studies",
-      "label": "Placement rate plus higher study rate (%)",
+      "label": "What is your combined placement and higher-study rate for graduates, as a percentage?",
       "inputType": "percent",
-      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+      "hint": "Graduates placed plus those pursuing higher study, as a share of those graduating. Enter 0 to 100."
     },
     {
       "id": 17,
       "domain": "Graduation Outcomes",
       "subdomain": "Graduation Outcomes: Median Salary",
-      "label": "Median salary series reconciled to placement records",
+      "label": "Is your median graduate salary reconciled against placement records?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Reported median salary matched to verifiable placement data."
     },
     {
       "id": 18,
       "domain": "Graduation Outcomes",
       "subdomain": "Graduation Outcomes: PhD Graduated",
-      "label": "Doctoral awards reconciled",
+      "label": "Are PhD degrees awarded reconciled against official records?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Doctoral degrees conferred, matched to convocation or academic records."
     },
     {
       "id": 19,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Region Diversity",
-      "label": "Other-state counts verified",
+      "label": "Are counts of students from other states verified?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Students from states other than your own, verified from admission records."
     },
     {
       "id": 20,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Region Diversity",
-      "label": "International counts verified",
+      "label": "Are counts of international students verified?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Foreign nationals enrolled, verified from official records."
     },
     {
       "id": 21,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Women Diversity",
-      "label": "Women student counts verified",
+      "label": "Are counts of women students verified?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Women students, verified from admission records."
     },
     {
       "id": 22,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Women Diversity",
-      "label": "Women faculty counts verified",
+      "label": "Are counts of women faculty verified?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Women faculty, verified from staff records."
     },
     {
       "id": 23,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Economically/Socially Challenged Students",
-      "label": "Financial support records verified",
+      "label": "Are records of financial support to students verified?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Scholarships, freeships and aid, verified from disbursement records."
     },
     {
       "id": 24,
       "domain": "Outreach & Inclusivity",
       "subdomain": "Outreach & Inclusivity: Facilities for Physically Challenged",
-      "label": "Accessibility evidence reviewed",
+      "label": "Is evidence of campus accessibility for persons with disabilities reviewed?",
       "inputType": "stage",
-      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+      "hint": "Facilities and support for differently abled students, documented and reviewed."
     }
   ]
 }

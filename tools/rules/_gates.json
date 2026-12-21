@@ -198,14 +198,6 @@
           "critical": true
         },
         {
-          "id": "g_approval",
-          "label": "AICTE approval covers the previous five years including the current year",
-          "help": "",
-          "uiType": "yesno",
-          "unit": "",
-          "critical": true
-        },
-        {
           "id": "g_sfr",
           "label": "Average student-faculty ratio over three years (current and two preceding)",
           "help": "",

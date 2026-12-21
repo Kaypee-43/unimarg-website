@@ -130,23 +130,37 @@ module.exports = async function handler(req, res) {
   ].join(' | ');
   const a = d.attribution || {};
 
-  fetch(FORM_ENDPOINT, { method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, organisation: institution, email, phone: mobile,
-      topic: interest, message, _subject: 'Readiness Check lead: ' + institution }) }).catch(() => {});
-
-  try {
-    const r = await fetch(FUNCTION_ENDPOINT, { method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, org: institution, phone: mobile, email, interest, message,
-        consent: true, utm_source: a.utm_source || '', utm_medium: a.utm_medium || '',
-        utm_campaign: a.utm_campaign || '', utm_term: a.utm_term || '', utm_content: a.utm_content || '',
-        gclid: a.gclid || '', landing_page: a.landing_page || '', referrer: a.referrer || '' }) });
-    const out = await r.json().catch(() => ({}));
-    if (!r.ok || !out.ok) throw new Error('capture failed');
-  } catch (e) {
-    res.status(502).json({ ok: false, error: 'Something went wrong saving your details. Please email info@unimarg.in or call 079 3582 1805.' });
-    return;
+  // Test-mode isolation: only the production deployment writes to the live CRM
+  // and sends email alerts. Preview and development deployments write an isolated
+  // test record to Blob storage instead. This keys off the server-set VERCEL_ENV,
+  // so a public user on production cannot activate it.
+  const isProd = process.env.VERCEL_ENV === 'production';
+  if (isProd) {
+    fetch(FORM_ENDPOINT, { method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, organisation: institution, email, phone: mobile,
+        topic: interest, message, _subject: 'Readiness Check lead: ' + institution }) }).catch(() => {});
+    try {
+      const r = await fetch(FUNCTION_ENDPOINT, { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, org: institution, phone: mobile, email, interest, message,
+          consent: true, utm_source: a.utm_source || '', utm_medium: a.utm_medium || '',
+          utm_campaign: a.utm_campaign || '', utm_term: a.utm_term || '', utm_content: a.utm_content || '',
+          gclid: a.gclid || '', landing_page: a.landing_page || '', referrer: a.referrer || '' }) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error('capture failed');
+    } catch (e) {
+      res.status(502).json({ ok: false, error: 'Something went wrong saving your details. Please email info@unimarg.in or call 079 3582 1805.' });
+      return;
+    }
+  } else {
+    try {
+      const { put } = require('@vercel/blob');
+      await put('test-leads/' + rid + '.json',
+        JSON.stringify({ env: process.env.VERCEL_ENV || 'local', rid, when: new Date().toISOString(),
+          name, designation, institution, email, mobile, city, state, interest, message }, null, 2),
+        { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+    } catch (e) { /* isolated store best-effort; never touch production */ }
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -158,5 +172,5 @@ module.exports = async function handler(req, res) {
     iat: now, exp: now + RESULT_TTL };
   const token = sign(payload, secret);
   res.setHeader('Set-Cookie', `um_result=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${RESULT_TTL}`);
-  res.status(200).json({ ok: true, rid, date: dateStr, institution, results, token });
+  res.status(200).json({ ok: true, rid, date: dateStr, institution, results, token, test: !isProd });
 };
