@@ -1,0 +1,176 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "nba-eng-tier1",
+  "framework": "NBA",
+  "category": "UG Engineering Tier I",
+  "items": [
+    {
+      "id": 1,
+      "domain": "1 Curriculum",
+      "subdomain": "1 Curriculum",
+      "label": "Programme objectives reviewed with stakeholders",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 2,
+      "domain": "1 Curriculum",
+      "subdomain": "1 Curriculum",
+      "label": "Courses mapped to outcomes",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 3,
+      "domain": "1 Curriculum",
+      "subdomain": "1 Curriculum",
+      "label": "Curriculum revisions approved",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 4,
+      "domain": "2 Teaching",
+      "subdomain": "2 Teaching",
+      "label": "Active learning evidenced",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 5,
+      "domain": "2 Teaching",
+      "subdomain": "2 Teaching",
+      "label": "Internship learning reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 6,
+      "domain": "3 Assessment",
+      "subdomain": "3 Assessment",
+      "label": "Courses with mapped assessment items (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 7,
+      "domain": "3 Assessment",
+      "subdomain": "3 Assessment",
+      "label": "CO attainment calculated",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 8,
+      "domain": "3 Assessment",
+      "subdomain": "3 Assessment",
+      "label": "Programme attainment reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 9,
+      "domain": "4 Students",
+      "subdomain": "4 Students",
+      "label": "Intake filled (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 10,
+      "domain": "4 Students",
+      "subdomain": "4 Students",
+      "label": "Entrants completing on time (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 11,
+      "domain": "4 Students",
+      "subdomain": "4 Students",
+      "label": "Graduates with verified destinations (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 12,
+      "domain": "5 Faculty",
+      "subdomain": "5 Faculty",
+      "label": "Faculty roster reconciled to SAR",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 13,
+      "domain": "5 Faculty",
+      "subdomain": "5 Faculty",
+      "label": "Cadre and qualifications documented",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 14,
+      "domain": "6 Contributions",
+      "subdomain": "6 Contributions",
+      "label": "Research outputs verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 15,
+      "domain": "6 Contributions",
+      "subdomain": "6 Contributions",
+      "label": "Faculty industry contributions documented",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 16,
+      "domain": "7 Facilities",
+      "subdomain": "7 Facilities",
+      "label": "Laboratories available with usage records",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 17,
+      "domain": "7 Facilities",
+      "subdomain": "7 Facilities",
+      "label": "Technical support and safety reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 18,
+      "domain": "8 Improvement",
+      "subdomain": "8 Improvement",
+      "label": "Changes linked to attainment gaps",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 19,
+      "domain": "8 Improvement",
+      "subdomain": "8 Improvement",
+      "label": "Impact of previous actions measured",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 20,
+      "domain": "9 Governance",
+      "subdomain": "9 Governance",
+      "label": "Mentoring records reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 21,
+      "domain": "9 Governance",
+      "subdomain": "9 Governance",
+      "label": "Governance and budget decisions tracked",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    }
+  ]
+}

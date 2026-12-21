@@ -1,0 +1,202 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "nba-eng-tier2",
+  "framework": "NBA",
+  "category": "UG Engineering Tier II",
+  "applicableWeight": 100.0,
+  "items": [
+    {
+      "id": 1,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "Programme objectives reviewed with stakeholders",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 2,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "Courses mapped to outcomes",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 3,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "University syllabus gaps addressed through enrichment",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 4,
+      "domain": "2 Teaching",
+      "group": "2 Teaching",
+      "label": "Active learning evidenced",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 5,
+      "domain": "2 Teaching",
+      "group": "2 Teaching",
+      "label": "Internship learning reviewed",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 6,
+      "domain": "3 Assessment",
+      "group": "3 Assessment",
+      "label": "Courses with mapped assessment items (%)",
+      "rule": "P100",
+      "weight": 4.0,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 7,
+      "domain": "3 Assessment",
+      "group": "3 Assessment",
+      "label": "CO attainment calculated",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 8,
+      "domain": "3 Assessment",
+      "group": "3 Assessment",
+      "label": "Programme attainment reviewed",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 9,
+      "domain": "4 Students",
+      "group": "4 Students",
+      "label": "Intake filled (%)",
+      "rule": "P100",
+      "weight": 4.0,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 10,
+      "domain": "4 Students",
+      "group": "4 Students",
+      "label": "Entrants completing on time (%)",
+      "rule": "P100",
+      "weight": 4.0,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 11,
+      "domain": "4 Students",
+      "group": "4 Students",
+      "label": "Graduates with verified destinations (%)",
+      "rule": "P100",
+      "weight": 4.0,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 12,
+      "domain": "5 Faculty",
+      "group": "5 Faculty",
+      "label": "Faculty roster reconciled to SAR",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 13,
+      "domain": "5 Faculty",
+      "group": "5 Faculty",
+      "label": "Cadre and qualifications documented",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 14,
+      "domain": "6 Contributions",
+      "group": "6 Contributions",
+      "label": "Research outputs verified",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 15,
+      "domain": "6 Contributions",
+      "group": "6 Contributions",
+      "label": "Faculty industry contributions documented",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 16,
+      "domain": "7 Facilities",
+      "group": "7 Facilities",
+      "label": "Laboratories available with usage records",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 17,
+      "domain": "7 Facilities",
+      "group": "7 Facilities",
+      "label": "Technical support and safety reviewed",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 18,
+      "domain": "8 Improvement",
+      "group": "8 Improvement",
+      "label": "Changes linked to attainment gaps",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 19,
+      "domain": "8 Improvement",
+      "group": "8 Improvement",
+      "label": "Impact of previous actions measured",
+      "rule": "Stage",
+      "weight": 4.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 20,
+      "domain": "9 Governance",
+      "group": "9 Governance",
+      "label": "Mentoring records reviewed",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 21,
+      "domain": "9 Governance",
+      "group": "9 Governance",
+      "label": "Governance and budget decisions tracked",
+      "rule": "Stage",
+      "weight": 6.0,
+      "inputType": "stage"
+    }
+  ]
+}

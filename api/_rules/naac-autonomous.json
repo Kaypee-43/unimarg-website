@@ -1,0 +1,231 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "naac-autonomous",
+  "framework": "NAAC",
+  "category": "Autonomous College",
+  "applicableWeight": 100.0,
+  "items": [
+    {
+      "id": 1,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "Courses with documented outcome mapping (%)",
+      "rule": "P100",
+      "weight": 3.333333333333333,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 2,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "Industry feedback reflected in curriculum",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 3,
+      "domain": "1 Curriculum",
+      "group": "1 Curriculum",
+      "label": "Approved revisions tracked",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 4,
+      "domain": "2 Faculty",
+      "group": "2 Faculty",
+      "label": "Sanctioned full-time posts filled (%)",
+      "rule": "P100",
+      "weight": 3.333333333333333,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 5,
+      "domain": "2 Faculty",
+      "group": "2 Faculty",
+      "label": "Faculty retained from previous year (%)",
+      "rule": "P100",
+      "weight": 3.333333333333333,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 6,
+      "domain": "2 Faculty",
+      "group": "2 Faculty",
+      "label": "Staff development outcomes recorded",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 7,
+      "domain": "3 Facilities",
+      "group": "3 Facilities",
+      "label": "Accessible facilities inspected",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 8,
+      "domain": "3 Facilities",
+      "group": "3 Facilities",
+      "label": "Learning resources and usage recorded",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 9,
+      "domain": "4 Finance",
+      "group": "4 Finance",
+      "label": "Audited accounts available",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 10,
+      "domain": "4 Finance",
+      "group": "4 Finance",
+      "label": "Budget risks reviewed",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 11,
+      "domain": "5 Teaching",
+      "group": "5 Teaching",
+      "label": "Courses with assessment rubrics (%)",
+      "rule": "P100",
+      "weight": 3.333333333333333,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 12,
+      "domain": "5 Teaching",
+      "group": "5 Teaching",
+      "label": "Student feedback acted on",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 13,
+      "domain": "5 Teaching",
+      "group": "5 Teaching",
+      "label": "Learning support effectiveness reviewed",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 14,
+      "domain": "6 Engagement",
+      "group": "6 Engagement",
+      "label": "Community engagement outcomes recorded",
+      "rule": "Stage",
+      "weight": 10.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 15,
+      "domain": "7 Governance",
+      "group": "7 Governance",
+      "label": "Quality review decisions tracked",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 16,
+      "domain": "7 Governance",
+      "group": "7 Governance",
+      "label": "Grievance closure documented",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 17,
+      "domain": "8 Outcomes",
+      "group": "8 Outcomes",
+      "label": "Cohort graduating on time (%)",
+      "rule": "P100",
+      "weight": 2.5,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 18,
+      "domain": "8 Outcomes",
+      "group": "8 Outcomes",
+      "label": "Graduates with verified destinations (%)",
+      "rule": "P100",
+      "weight": 2.5,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 19,
+      "domain": "8 Outcomes",
+      "group": "8 Outcomes",
+      "label": "Alumni feedback reviewed",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 20,
+      "domain": "8 Outcomes",
+      "group": "8 Outcomes",
+      "label": "Student achievement records maintained",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 21,
+      "domain": "9 Research",
+      "group": "9 Research",
+      "label": "Publication records verified",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 22,
+      "domain": "9 Research",
+      "group": "9 Research",
+      "label": "Research grant records reconciled",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 23,
+      "domain": "10 Sustainability",
+      "group": "10 Sustainability",
+      "label": "Water and waste audit actions tracked",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 24,
+      "domain": "10 Sustainability",
+      "group": "10 Sustainability",
+      "label": "Local sustainability impact documented",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    }
+  ]
+}

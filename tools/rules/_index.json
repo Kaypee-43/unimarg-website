@@ -1,0 +1,71 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "frameworks": {
+    "NAAC": [
+      {
+        "slug": "naac-university",
+        "category": "University",
+        "items": 25
+      },
+      {
+        "slug": "naac-autonomous",
+        "category": "Autonomous College",
+        "items": 24
+      },
+      {
+        "slug": "naac-affiliated",
+        "category": "Affiliated / Constituent College",
+        "items": 21
+      }
+    ],
+    "NBA": [
+      {
+        "slug": "nba-eng-tier1",
+        "category": "UG Engineering Tier I",
+        "items": 21
+      },
+      {
+        "slug": "nba-eng-tier2",
+        "category": "UG Engineering Tier II",
+        "items": 21
+      },
+      {
+        "slug": "nba-mba",
+        "category": "MBA / PGDM (PG Management)",
+        "items": 25
+      }
+    ],
+    "NIRF": [
+      {
+        "slug": "nirf-overall",
+        "category": "Overall",
+        "items": 24
+      },
+      {
+        "slug": "nirf-university",
+        "category": "University",
+        "items": 24
+      },
+      {
+        "slug": "nirf-college",
+        "category": "College",
+        "items": 20
+      },
+      {
+        "slug": "nirf-engineering",
+        "category": "Engineering",
+        "items": 24
+      },
+      {
+        "slug": "nirf-management",
+        "category": "Management",
+        "items": 22
+      },
+      {
+        "slug": "nirf-pharmacy",
+        "category": "Pharmacy",
+        "items": 24
+      }
+    ]
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "nirf-overall",
+  "framework": "NIRF",
+  "category": "Overall",
+  "applicableWeight": 100.0,
+  "items": [
+    {
+      "id": 1,
+      "domain": "TLR SS",
+      "group": "Teaching, Learning & Resources",
+      "label": "Intake records reconciled",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 2,
+      "domain": "TLR SS",
+      "group": "Teaching, Learning & Resources",
+      "label": "Enrolment by level reconciled",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 3,
+      "domain": "TLR FSR",
+      "group": "Teaching, Learning & Resources",
+      "label": "Eligible students per counted faculty",
+      "rule": "SFR",
+      "weight": 8.333333333333334,
+      "inputType": "ratio",
+      "target": 15,
+      "cutoff": 50
+    },
+    {
+      "id": 4,
+      "domain": "TLR FQ",
+      "group": "Teaching, Learning & Resources",
+      "label": "FRA per category definition (%)",
+      "rule": "P95",
+      "weight": 3.333333333333333,
+      "inputType": "percent",
+      "divisor": 95
+    },
+    {
+      "id": 5,
+      "domain": "TLR FE",
+      "group": "Teaching, Learning & Resources",
+      "label": "Faculty experience bands reconciled",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 6,
+      "domain": "TLR FRU",
+      "group": "Teaching, Learning & Resources",
+      "label": "Capital expenditure reconciled",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 7,
+      "domain": "TLR FRU",
+      "group": "Teaching, Learning & Resources",
+      "label": "Operating expenditure reconciled",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 8,
+      "domain": "TLR OE",
+      "group": "Teaching, Learning & Resources",
+      "label": "Online course records verified",
+      "rule": "Stage",
+      "weight": 3.333333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 9,
+      "domain": "TLR MIRS",
+      "group": "Teaching, Learning & Resources",
+      "label": "MIRS initiative records available",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 10,
+      "domain": "RP PU",
+      "group": "Research & Professional Practice",
+      "label": "Publication identifiers checked",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 11,
+      "domain": "RP PU",
+      "group": "Research & Professional Practice",
+      "label": "Author affiliations reconciled",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 12,
+      "domain": "RP QP",
+      "group": "Research & Professional Practice",
+      "label": "Citation source coverage checked",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 13,
+      "domain": "RP QP",
+      "group": "Research & Professional Practice",
+      "label": "Duplicate records resolved",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 14,
+      "domain": "RP IPR",
+      "group": "Research & Professional Practice",
+      "label": "Published and granted patent records separated",
+      "rule": "Stage",
+      "weight": 5.0,
+      "inputType": "stage"
+    },
+    {
+      "id": 15,
+      "domain": "RP FPPP",
+      "group": "Research & Professional Practice",
+      "label": "Sponsored receipts reconciled",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 16,
+      "domain": "RP FPPP",
+      "group": "Research & Professional Practice",
+      "label": "Professional practice income classified",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 17,
+      "domain": "GO GUE",
+      "group": "Graduation Outcomes",
+      "label": "Ng per category definition (%)",
+      "rule": "P80",
+      "weight": 13.33333333333333,
+      "inputType": "percent",
+      "divisor": 80
+    },
+    {
+      "id": 18,
+      "domain": "GO GPHD",
+      "group": "Graduation Outcomes",
+      "label": "Doctoral awards reconciled",
+      "rule": "Stage",
+      "weight": 8.88888888888889,
+      "inputType": "stage"
+    },
+    {
+      "id": 19,
+      "domain": "OI RD",
+      "group": "Outreach & Inclusivity",
+      "label": "Other-state counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 20,
+      "domain": "OI RD",
+      "group": "Outreach & Inclusivity",
+      "label": "International counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 21,
+      "domain": "OI WD",
+      "group": "Outreach & Inclusivity",
+      "label": "Women student counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 22,
+      "domain": "OI WD",
+      "group": "Outreach & Inclusivity",
+      "label": "Women faculty counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 23,
+      "domain": "OI ESCS",
+      "group": "Outreach & Inclusivity",
+      "label": "Financial support records verified",
+      "rule": "Stage",
+      "weight": 2.222222222222222,
+      "inputType": "stage"
+    },
+    {
+      "id": 24,
+      "domain": "OI PCS",
+      "group": "Outreach & Inclusivity",
+      "label": "Accessibility evidence reviewed",
+      "rule": "Stage",
+      "weight": 2.222222222222222,
+      "inputType": "stage"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "naac-affiliated",
+  "framework": "NAAC",
+  "category": "Affiliated / Constituent College",
+  "items": [
+    {
+      "id": 1,
+      "domain": "1 Curriculum",
+      "subdomain": "1 Curriculum",
+      "label": "Courses with documented outcome mapping (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 2,
+      "domain": "2 Faculty",
+      "subdomain": "2 Faculty",
+      "label": "Sanctioned full-time posts filled (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 3,
+      "domain": "2 Faculty",
+      "subdomain": "2 Faculty",
+      "label": "Faculty retained from previous year (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 4,
+      "domain": "2 Faculty",
+      "subdomain": "2 Faculty",
+      "label": "Staff development outcomes recorded",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 5,
+      "domain": "3 Facilities",
+      "subdomain": "3 Facilities",
+      "label": "Accessible facilities inspected",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 6,
+      "domain": "3 Facilities",
+      "subdomain": "3 Facilities",
+      "label": "Learning resources and usage recorded",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 7,
+      "domain": "4 Finance",
+      "subdomain": "4 Finance",
+      "label": "Audited accounts available",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 8,
+      "domain": "4 Finance",
+      "subdomain": "4 Finance",
+      "label": "Budget risks reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 9,
+      "domain": "5 Teaching",
+      "subdomain": "5 Teaching",
+      "label": "Courses with assessment rubrics (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 10,
+      "domain": "5 Teaching",
+      "subdomain": "5 Teaching",
+      "label": "Student feedback acted on",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 11,
+      "domain": "5 Teaching",
+      "subdomain": "5 Teaching",
+      "label": "Learning support effectiveness reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 12,
+      "domain": "6 Engagement",
+      "subdomain": "6 Engagement",
+      "label": "Community engagement outcomes recorded",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 13,
+      "domain": "7 Governance",
+      "subdomain": "7 Governance",
+      "label": "Quality review decisions tracked",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 14,
+      "domain": "7 Governance",
+      "subdomain": "7 Governance",
+      "label": "Grievance closure documented",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 15,
+      "domain": "8 Outcomes",
+      "subdomain": "8 Outcomes",
+      "label": "Cohort graduating on time (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 16,
+      "domain": "8 Outcomes",
+      "subdomain": "8 Outcomes",
+      "label": "Graduates with verified destinations (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 17,
+      "domain": "8 Outcomes",
+      "subdomain": "8 Outcomes",
+      "label": "Alumni feedback reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 18,
+      "domain": "8 Outcomes",
+      "subdomain": "8 Outcomes",
+      "label": "Student achievement records maintained",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 19,
+      "domain": "9 Research",
+      "subdomain": "9 Research",
+      "label": "Publication records verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 20,
+      "domain": "10 Sustainability",
+      "subdomain": "10 Sustainability",
+      "label": "Water and waste audit actions tracked",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 21,
+      "domain": "10 Sustainability",
+      "subdomain": "10 Sustainability",
+      "label": "Local sustainability impact documented",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    }
+  ]
+}

@@ -55,4 +55,12 @@ function readCookie(req) {
   return hit ? hit.slice(COOKIE.length + 1) : '';
 }
 
-module.exports = { DOCS, sign, verify, issueCookie, readCookie, COOKIE, MAX_AGE };
+
+// Verify a signed token and return its payload, or null.
+function read(token, secret) {
+  if (!verify(token, secret)) return null;
+  try { return JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')); }
+  catch (e) { return null; }
+}
+
+module.exports = { DOCS, sign, verify, read, issueCookie, readCookie, COOKIE, MAX_AGE };

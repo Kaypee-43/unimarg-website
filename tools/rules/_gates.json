@@ -1,0 +1,361 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "routes": {
+    "naac-university": {
+      "advisoryEligibility": true,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "At least one batch has graduated from the institution",
+          "help": "A readiness view needs at least one completed graduating cohort.",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_recognition",
+          "label": "Current UGC/statutory recognition is valid",
+          "help": "Valid recognition under the applicable authority.",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        }
+      ]
+    },
+    "naac-autonomous": {
+      "advisoryEligibility": true,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "At least one batch has graduated under autonomous status",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_recognition",
+          "label": "Autonomous status and affiliation are currently valid",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        }
+      ]
+    },
+    "naac-affiliated": {
+      "advisoryEligibility": true,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "At least one batch has graduated from the college",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_recognition",
+          "label": "Affiliation and 2(f)/12(B) or equivalent recognition are valid",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        }
+      ]
+    },
+    "nba-eng-tier1": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "Two batches have graduated from the programme",
+          "help": "NBA UG Engineering needs two graduated batches.",
+          "uiType": "number",
+          "unit": "batches",
+          "critical": true
+        },
+        {
+          "id": "g_approval",
+          "label": "Competent-authority approval covers the previous five years including the current year",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_hod",
+          "label": "The Head of Department is a regular appointee with a PhD in the current year",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_sfr",
+          "label": "Average student-faculty ratio over three years (current and two preceding)",
+          "help": "Must be 25:1 or better (lower). Mean of CAY, CAYm1, CAYm2.",
+          "uiType": "number",
+          "unit": ":1",
+          "critical": true
+        },
+        {
+          "id": "g_phd",
+          "label": "PhD faculty as a percentage of required faculty (two-year average)",
+          "help": "Tier I needs at least 20 percent.",
+          "uiType": "number",
+          "unit": "%",
+          "critical": true
+        },
+        {
+          "id": "g_profs",
+          "label": "Two Professors, or one Professor and one Associate Professor, regular with PhD (current and preceding year)",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_multi",
+          "label": "If multiple UG programmes run, the extra regular PhD Professor/Associate Professor per additional programme is in place (leave Unknown if single programme)",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nba-eng-tier2": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "Two batches have graduated from the programme",
+          "help": "",
+          "uiType": "number",
+          "unit": "batches",
+          "critical": true
+        },
+        {
+          "id": "g_approval",
+          "label": "AICTE approval covers the previous five years including the current year",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_hod",
+          "label": "The Head of Department is a regular appointee with a PhD in the current year",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_sfr",
+          "label": "Average student-faculty ratio over three years (current and two preceding)",
+          "help": "",
+          "uiType": "number",
+          "unit": ":1",
+          "critical": true
+        },
+        {
+          "id": "g_phd",
+          "label": "PhD faculty as a percentage of required faculty (two-year average)",
+          "help": "Tier II needs at least 10 percent.",
+          "uiType": "number",
+          "unit": "%",
+          "critical": true
+        },
+        {
+          "id": "g_profs",
+          "label": "At least one regular Professor or Associate Professor with a PhD (current and preceding year)",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_multi",
+          "label": "If multiple UG programmes run, the extra regular PhD Professor/Associate Professor per additional programme is in place (leave Unknown if single programme)",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nba-mba": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_batches",
+          "label": "Three batches have graduated from the programme",
+          "help": "PG Management needs three graduated batches.",
+          "uiType": "number",
+          "unit": "batches",
+          "critical": true
+        },
+        {
+          "id": "g_approval",
+          "label": "AICTE approval covers the previous five years including the current year",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_sfr",
+          "label": "Average student-faculty ratio over three years (current and two preceding)",
+          "help": "",
+          "uiType": "number",
+          "unit": ":1",
+          "critical": true
+        },
+        {
+          "id": "g_phd",
+          "label": "PhD faculty as a percentage of required faculty (two-year average)",
+          "help": "At least 20 percent.",
+          "uiType": "number",
+          "unit": "%",
+          "critical": true
+        },
+        {
+          "id": "g_profs",
+          "label": "For each management programme: two Professors, or one Professor and one Associate Professor, regular with PhD, in both years",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        }
+      ]
+    },
+    "nirf-overall": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF participation rules for this category and year",
+          "help": "Category participation per the NIRF Overall introduction.",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available for the required metrics",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nirf-university": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF University-category participation rules",
+          "help": "State Public Universities use a separate 1:20 ratio rule and need revalidation.",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nirf-college": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF College-category participation rules",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nirf-engineering": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF Engineering-category participation rules",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nirf-management": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF Management-category participation rules",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    },
+    "nirf-pharmacy": {
+      "advisoryEligibility": false,
+      "questions": [
+        {
+          "id": "g_participate",
+          "label": "The institution meets NIRF Pharmacy-category participation rules",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": true
+        },
+        {
+          "id": "g_years",
+          "label": "Three reference years of data are available",
+          "help": "",
+          "uiType": "yesno",
+          "unit": "",
+          "critical": false
+        }
+      ]
+    }
+  }
+}

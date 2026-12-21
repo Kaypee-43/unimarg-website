@@ -1,0 +1,288 @@
+/* UniMarg Readiness Check — client app (Option B pilot).
+   Collects answers, shows progress, never scores in the browser. On the contact
+   step it posts to /api/assess, which scores server-side and returns the allowed result. */
+(function () {
+  'use strict';
+  var app = document.getElementById('rc-app');
+  if (!app) return;
+
+  var FW = {
+    naac: { label: 'NAAC', routeLabel: 'Institution type', advisory: true, routes: [
+      { slug: 'naac-university', cat: 'University' },
+      { slug: 'naac-autonomous', cat: 'Autonomous College' },
+      { slug: 'naac-affiliated', cat: 'Affiliated / Constituent College' } ] },
+    nba: { label: 'NBA', routeLabel: 'Programme route', routes: [
+      { slug: 'nba-eng-tier1', cat: 'UG Engineering — Tier I' },
+      { slug: 'nba-eng-tier2', cat: 'UG Engineering — Tier II' },
+      { slug: 'nba-mba', cat: 'MBA / PGDM (PG Management)' } ] },
+    nirf: { label: 'NIRF', routeLabel: 'Ranking category', routes: [
+      { slug: 'nirf-overall', cat: 'Overall' }, { slug: 'nirf-university', cat: 'University' },
+      { slug: 'nirf-college', cat: 'College' }, { slug: 'nirf-engineering', cat: 'Engineering' },
+      { slug: 'nirf-management', cat: 'Management' }, { slug: 'nirf-pharmacy', cat: 'Pharmacy' } ] }
+  };
+  var DESIGNATIONS = ['Chairman','Trustee','President','Chancellor','Vice Chancellor','Pro Vice Chancellor',
+    'Director','Principal','Registrar','Dean','IQAC Coordinator','Accreditation Coordinator',
+    'Head of Department','Faculty Member','Consultant','Other'];
+  var SERVICES = ['As-Is Study','Accreditation support','NIRF improvement','Institutional establishment',
+    'Admissions and outreach','Strategic advisory','Not sure yet'];
+
+  var qp = new URLSearchParams(location.search);
+  var mode = (qp.get('f') || 'naac').toLowerCase();
+  var state = { selected: [], manifests: {}, gates: {}, answers: {}, gateAns: {}, profile: {}, idx: 0, seg: 0 };
+  var manifestCache = {};
+
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  async function getJSON(u){ var r = await fetch(u); if(!r.ok) throw new Error('load'); return r.json(); }
+  async function manifest(slug){ if(manifestCache[slug]) return manifestCache[slug];
+    return manifestCache[slug] = await getJSON('/tools/rules/'+slug+'.json'); }
+  var GATES = null; async function gatesCfg(){ if(!GATES) GATES = await getJSON('/tools/rules/_gates.json'); return GATES; }
+
+  function attribution(){ try{var s=JSON.parse(localStorage.getItem('um_attr')||'null'); if(s) return s;}catch(e){}
+    var p=new URLSearchParams(location.search),g=function(k){return p.get(k)||'';};
+    return {utm_source:g('utm_source'),utm_medium:g('utm_medium'),utm_campaign:g('utm_campaign'),
+      utm_term:g('utm_term'),utm_content:g('utm_content'),gclid:g('gclid'),landing_page:location.pathname,referrer:document.referrer||''}; }
+
+  function stepsBar(active){
+    var steps = mode==='combined' ? ['Select','Eligibility','Questions','Your details','Results']
+                                  : ['Start','Eligibility','Questions','Your details','Results'];
+    var html = steps.map(function(s,i){var c=i<active?'done':(i===active?'on':'');
+      return '<span class="'+c+'"><b>'+(i<active?'\u2713':(i+1))+'</b>'+s+'</span>';}).join('');
+    return '<div class="rc-steps">'+html+'</div>';
+  }
+
+  // ---------- SELECT ----------
+  async function renderSelect(){
+    var host = el('div');
+    if (mode === 'combined') {
+      host.innerHTML = stepsBar(0) + '<div class="rc-panel"><h2>Build your combined check</h2>'+
+        '<p class="rc-sub">Choose each framework and the exact route that applies. Each is assessed and reported independently; there is no combined score.</p><div id="combo"></div>'+
+        '<div class="rc-err" id="selerr"></div><div class="rc-actions"><a class="btn btn-ghost" href="/tools/">Back</a><button class="btn btn-blue" id="selnext">Continue</button></div></div>';
+    } else {
+      var f = FW[mode]; if(!f){ location.href='/tools/'; return; }
+      host.innerHTML = stepsBar(0) + '<div class="rc-panel"><h2>'+f.label+' Readiness Check</h2>'+
+        '<p class="rc-sub">Select the '+f.routeLabel.toLowerCase()+' that applies to your institution.</p>'+
+        '<div class="rc-cards" id="routes"></div>'+
+        '<div class="rc-notice">You can view your personalised results and download a one-page PDF after entering your contact details. No account or login is needed. This takes about 7 to 10 minutes with your figures ready.</div>'+
+        '<div class="rc-err" id="selerr"></div><div class="rc-actions"><a class="btn btn-ghost" href="/tools/">Back</a><button class="btn btn-blue" id="selnext">Start assessment</button></div></div>';
+    }
+    app.innerHTML=''; app.appendChild(host);
+
+    if (mode==='combined'){
+      var combo = host.querySelector('#combo'); var picks = {};
+      Object.keys(FW).forEach(function(k){ var f=FW[k];
+        var wrap=el('div'); wrap.style.margin='16px 0';
+        wrap.innerHTML='<label class="rc-consent" style="font-weight:600"><input type="checkbox" data-fw="'+k+'"> Include '+f.label+'</label>'+
+          '<select data-route="'+k+'" style="margin-top:8px;display:none;max-width:420px;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px">'+
+          f.routes.map(function(r){return '<option value="'+r.slug+'">'+esc(r.cat)+'</option>';}).join('')+'</select>';
+        combo.appendChild(wrap);
+        var cb=wrap.querySelector('input'),sel=wrap.querySelector('select');
+        cb.addEventListener('change',function(){ sel.style.display=cb.checked?'block':'none'; picks[k]=cb.checked; });
+      });
+      host.querySelector('#selnext').addEventListener('click',function(){
+        var chosen=[]; combo.querySelectorAll('input[data-fw]').forEach(function(cb){ if(cb.checked){
+          var k=cb.getAttribute('data-fw'); var slug=combo.querySelector('select[data-route="'+k+'"]').value;
+          var cat=FW[k].routes.filter(function(r){return r.slug===slug;})[0].cat; chosen.push({key:k,slug:slug,cat:cat}); } });
+        if(!chosen.length){ var e=host.querySelector('#selerr'); e.textContent='Please include at least one framework.'; e.style.display='block'; return; }
+        state.selected=chosen; startFlow();
+      });
+    } else {
+      var f=FW[mode], routesEl=host.querySelector('#routes'); var chosenSlug=f.routes[0].slug;
+      f.routes.forEach(function(r,i){ var c=el('button','rc-card'+(i===0?' sel':''));
+        c.innerHTML='<div class="rc-cardhead"><span class="tag">'+f.label+'</span><span class="check"></span></div><h3>'+esc(r.cat)+'</h3>';
+        c.addEventListener('click',function(){ routesEl.querySelectorAll('.rc-card').forEach(function(x){x.classList.remove('sel');}); c.classList.add('sel'); chosenSlug=r.slug; });
+        routesEl.appendChild(c); });
+      host.querySelector('#selnext').addEventListener('click',function(){
+        var cat=f.routes.filter(function(r){return r.slug===chosenSlug;})[0].cat;
+        state.selected=[{key:mode,slug:chosenSlug,cat:cat}]; startFlow(); });
+    }
+  }
+
+  async function startFlow(){ state.idx=0; state.seg=0;
+    for (var i=0;i<state.selected.length;i++){ var s=state.selected[i].slug;
+      state.manifests[s]=await manifest(s); state.answers[s]=state.answers[s]||{}; state.gateAns[s]=state.gateAns[s]||{}; }
+    state.gatesCfg=await gatesCfg(); renderSegment();
+  }
+
+  // segments: for each selected profile -> gate then questions; then contact
+  function renderSegment(){
+    if (state.idx >= state.selected.length){ return renderContact(); }
+    if (state.seg===0) return renderGate();
+    return renderQuestions();
+  }
+  function nextSeg(){ if(state.seg===0){state.seg=1;} else {state.seg=0; state.idx++;} renderSegment(); }
+  function prevSeg(){ if(state.seg===1){state.seg=0;} else { if(state.idx===0) return renderSelect(); state.idx--; state.seg=1; } renderSegment(); }
+
+  function progressPct(){ var tot=0,ans=0; state.selected.forEach(function(s){ var m=state.manifests[s.slug];
+    tot+=m.items.length; var a=state.answers[s.slug]; m.items.forEach(function(it){ if(a[it.id]!=null&&a[it.id]!=='') ans++; }); });
+    return tot?Math.round(100*ans/tot):0; }
+
+  // ---------- GATE ----------
+  function renderGate(){
+    var sel=state.selected[state.idx], route=state.gatesCfg.routes[sel.slug], ans=state.gateAns[sel.slug];
+    var host=el('div'); var head=mode==='combined'?('<p class="rc-sub">'+esc(FW[sel.key].label)+' \u2014 '+esc(sel.cat)+' ('+(state.idx+1)+' of '+state.selected.length+')</p>'):'';
+    host.innerHTML=stepsBar(1)+'<div class="rc-panel"><h2>Eligibility check</h2>'+head+
+      '<p class="rc-sub">A few factual questions. We do not ask you to judge your own clearance; we work it out. These do not affect your readiness score.</p>'+
+      (route.advisoryEligibility?'<div class="rc-notice">For '+esc(FW[sel.key].label)+', regulatory eligibility is shown as <b>unverified</b> in this pilot. The operative manual decides official eligibility.</div>':'')+
+      '<div id="gq"></div><div class="rc-err" id="gerr"></div>'+
+      '<div class="rc-actions"><button class="btn btn-ghost" id="gback">Back</button><button class="btn btn-blue" id="gnext">Continue</button></div></div>';
+    app.innerHTML=''; app.appendChild(host);
+    var gq=host.querySelector('#gq');
+    route.questions.forEach(function(q){ var w=el('div','rc-q');
+      var cur=ans[q.id];
+      if (q.uiType==='number'){
+        w.innerHTML='<span class="q-label">'+esc(q.label)+(q.critical?' <b style="color:#B0361B">*</b>':'')+'</span>'+(q.help?'<div class="q-hint">'+esc(q.help)+'</div>':'')+
+          '<div class="rc-num"><input type="number" inputmode="decimal" value="'+(cur!=null&&cur!=='unknown'?esc(cur):'')+'"><span class="unit">'+esc(q.unit||'')+'</span><button type="button" class="unkbtn'+(cur==='unknown'?' on':'')+'">Unknown</button></div>';
+        var inp=w.querySelector('input'),unk=w.querySelector('.unkbtn');
+        inp.addEventListener('input',function(){ ans[q.id]=inp.value===''?undefined:Number(inp.value); unk.classList.remove('on'); });
+        unk.addEventListener('click',function(){ ans[q.id]='unknown'; inp.value=''; unk.classList.add('on'); });
+      } else {
+        w.innerHTML='<span class="q-label">'+esc(q.label)+(q.critical?' <b style="color:#B0361B">*</b>':'')+'</span>'+(q.help?'<div class="q-hint">'+esc(q.help)+'</div>':'')+
+          '<div class="rc-seg">'+['Yes','No','Unknown'].map(function(o){var v=o.toLowerCase();var on=(cur===true&&v==='yes')||(cur===false&&v==='no')||(cur==='unknown'&&v==='unknown');return '<button type="button" data-v="'+v+'" class="'+(v==='unknown'?'unk':'')+(on?' on':'')+'">'+o+'</button>';}).join('')+'</div>';
+        w.querySelectorAll('.rc-seg button').forEach(function(b){ b.addEventListener('click',function(){
+          w.querySelectorAll('.rc-seg button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+          var v=b.getAttribute('data-v'); ans[q.id]= v==='yes'?true:(v==='no'?false:'unknown'); }); });
+      }
+      gq.appendChild(w); });
+    host.querySelector('#gback').addEventListener('click',prevSeg);
+    host.querySelector('#gnext').addEventListener('click',nextSeg);
+  }
+
+  // ---------- QUESTIONS ----------
+  function renderQuestions(){
+    var sel=state.selected[state.idx], m=state.manifests[sel.slug], ans=state.answers[sel.slug];
+    var host=el('div'); var head=mode==='combined'?('<p class="rc-sub">'+esc(FW[sel.key].label)+' \u2014 '+esc(sel.cat)+' ('+(state.idx+1)+' of '+state.selected.length+')</p>'):'';
+    host.innerHTML=stepsBar(2)+'<div class="rc-panel"><h2>'+esc(FW[sel.key].label)+' readiness questions</h2>'+head+
+      '<div class="rc-progwrap"><span>Assessment completion</span><span id="ppct">'+progressPct()+'%</span></div><div class="rc-progress"><i id="pbar"></i></div>'+
+      '<p class="rc-sub">Answer with your latest figures. Leave anything you do not have as <b>Unknown</b>; a blank never counts against you. Enter 0 only for a true zero.</p>'+
+      '<div id="qlist"></div><div class="rc-actions"><button class="btn btn-ghost" id="qback">Back</button><button class="btn btn-blue" id="qnext">'+(state.idx===state.selected.length-1?'Continue to your details':'Next framework')+'</button></div></div>';
+    app.innerHTML=''; app.appendChild(host);
+    var qlist=host.querySelector('#qlist'), lastGroup='';
+    function upd(){ host.querySelector('#ppct').textContent=progressPct()+'%'; host.querySelector('#pbar').style.width=progressPct()+'%'; }
+    m.items.forEach(function(it){
+      if (it.domain!==lastGroup){ lastGroup=it.domain; qlist.appendChild(el('div','rc-domhdr',esc(String(it.domain).replace(/^\d+\s*/,'')))); }
+      var w=el('div','rc-q'); var cur=ans[it.id];
+      var hdr='<span class="q-label">'+esc(it.label)+'</span><div class="q-hint">'+esc(it.hint)+'</div>';
+      if (it.inputType==='stage'){
+        var opts=[['2','In place'],['1','Partial'],['0','Not in place']];
+        w.innerHTML=hdr+'<div class="rc-seg">'+opts.map(function(o){return '<button type="button" data-v="'+o[0]+'" class="'+(String(cur)===o[0]?'on':'')+'">'+o[1]+'</button>';}).join('')+
+          '<button type="button" data-v="unk" class="unk'+(cur==null?'':'')+'">Unknown</button></div>';
+        w.querySelectorAll('.rc-seg button').forEach(function(b){ b.addEventListener('click',function(){
+          w.querySelectorAll('.rc-seg button').forEach(function(x){x.classList.remove('on');});
+          var v=b.getAttribute('data-v'); if(v==='unk'){ delete ans[it.id]; b.classList.add('on'); } else { ans[it.id]=Number(v); b.classList.add('on'); } upd(); }); });
+      } else {
+        var unit=it.inputType==='percent'?'%':(it.inputType==='ratio'?':1':'');
+        w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Unknown</button></div>';
+        var inp=w.querySelector('input'),unk=w.querySelector('.unkbtn');
+        inp.addEventListener('input',function(){ if(inp.value===''){delete ans[it.id];} else {ans[it.id]=Number(inp.value);} unk.classList.remove('on'); upd(); });
+        unk.addEventListener('click',function(){ delete ans[it.id]; inp.value=''; unk.classList.add('on'); upd(); });
+      }
+      qlist.appendChild(w);
+    });
+    upd();
+    host.querySelector('#qback').addEventListener('click',prevSeg);
+    host.querySelector('#qnext').addEventListener('click',nextSeg);
+  }
+
+  // ---------- CONTACT ----------
+  function renderContact(){
+    var p=state.profile; var host=el('div');
+    host.innerHTML=stepsBar(3)+'<div class="rc-panel"><h2>See your results</h2>'+
+      '<p class="rc-sub">Enter your details to view your personalised dashboard and download your one-page PDF. Your details go to UniMarg only.</p>'+
+      '<form id="cform" novalidate class="rc-form">'+
+      '<div><label>Full name *</label><input name="name" value="'+esc(p.name||'')+'"></div>'+
+      '<div><label>Designation *</label><select name="designation"><option value="">Select</option>'+DESIGNATIONS.map(function(d){return '<option'+(p.designation===d?' selected':'')+'>'+d+'</option>';}).join('')+'</select></div>'+
+      '<div class="full"><label>Institution name *</label><input name="institution" value="'+esc(p.institution||'')+'"></div>'+
+      '<div><label>Official email *</label><input name="email" type="email" value="'+esc(p.email||'')+'"></div>'+
+      '<div><label>Mobile number *</label><input name="mobile" type="tel" value="'+esc(p.mobile||'')+'"></div>'+
+      '<div><label>City</label><input name="city" value="'+esc(p.city||'')+'"></div>'+
+      '<div><label>State</label><input name="state" value="'+esc(p.state||'')+'"></div>'+
+      '<div><label>Target accreditation year</label><input name="targetYear" placeholder="e.g. 2028"></div>'+
+      '<div><label>Interested service</label><select name="interestedService"><option value="">Select</option>'+SERVICES.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></div>'+
+      '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
+      '<label class="rc-consent full"><input type="checkbox" name="contactConsent"> I agree to be contacted by UniMarg about my assessment and accept the <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>. *</label>'+
+      '<label class="rc-consent full"><input type="checkbox" name="consultConsent"> I would like a consultation about my results.</label>'+
+      '<label class="rc-consent full"><input type="checkbox" name="marketingConsent"> UniMarg may send me relevant updates and resources.</label>'+
+      '<label class="rc-consent full"><input type="checkbox" name="asIsInterest"> I am interested in a professional As-Is Study.</label>'+
+      '<div class="rc-privacy full">Why we ask: your contact details let us share and discuss your results. We store only aggregate institutional figures and your contact details, never student records. Marketing and consultation permissions are separate and optional. You can ask us to delete your data at any time.</div>'+
+      '</form><div class="rc-err" id="cerr"></div>'+
+      '<div class="rc-actions"><button class="btn btn-ghost" id="cback">Back</button><button class="btn btn-blue" id="csubmit">View my results</button></div></div>';
+    app.innerHTML=''; app.appendChild(host);
+    host.querySelector('#cback').addEventListener('click',function(){ state.idx=state.selected.length-1; state.seg=1; renderSegment(); });
+    host.querySelector('#csubmit').addEventListener('click',submitAll);
+  }
+
+  async function submitAll(){
+    var form=document.getElementById('cform'), err=document.getElementById('cerr'), btn=document.getElementById('csubmit');
+    function f(n){return form.elements.namedItem(n);}
+    if (f('_gotcha').value) return;
+    var c={ name:f('name').value.trim(), designation:f('designation').value, institution:f('institution').value.trim(),
+      email:f('email').value.trim(), mobile:f('mobile').value.trim(), city:f('city').value.trim(), state:f('state').value.trim(),
+      targetYear:f('targetYear').value.trim(), interestedService:f('interestedService').value,
+      contactConsent:f('contactConsent').checked, consultConsent:f('consultConsent').checked,
+      marketingConsent:f('marketingConsent').checked, asIsInterest:f('asIsInterest').checked };
+    state.profile=c;
+    var em=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, ph=function(v){return v.replace(/[^\d]/g,'').length>=7;};
+    function fail(m){err.textContent=m; err.style.display='block';}
+    if(!c.name) return fail('Please enter your full name.');
+    if(!c.designation) return fail('Please select your designation.');
+    if(!c.institution) return fail('Please enter your institution name.');
+    if(!em.test(c.email)) return fail('Please enter a valid official email address.');
+    if(!ph(c.mobile)) return fail('Please enter a valid mobile number.');
+    if(!c.contactConsent) return fail('Please agree to be contacted to view your results.');
+    err.style.display='none'; btn.disabled=true; btn.textContent='Scoring\u2026';
+    try{
+      var res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ profiles:state.selected.map(function(s){return s.slug;}),
+          answers:state.answers, gates:state.gateAns, contact:c, attribution:attribution() })});
+      var out=await res.json().catch(function(){return{};});
+      if(!res.ok||!out.ok) throw new Error(out.error||'failed');
+      if(window.gtag) gtag('event','conversion',{send_to:'AW-18480187105/O8MGCOzZkokdEOGNhexE',value:0,currency:'INR'});
+      renderResults(out);
+    }catch(e){ btn.disabled=false; btn.textContent='View my results'; fail(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please email info@unimarg.in or call 079 3582 1805.'); }
+  }
+
+  // ---------- RESULTS ----------
+  var BANDCLS={'Strong':'b-strong','Good':'b-good','Moderate':'b-moderate','Improvement required':'b-improvement','Significant improvement required':'b-significant'};
+  function renderResults(out){
+    var host=el('div');
+    var cards=out.results.map(function(r){ return resultCard(r); }).join('');
+    host.innerHTML=stepsBar(4)+
+      '<div class="rc-reshead"><div><h2 style="margin-bottom:2px">'+esc(out.institution)+'</h2>'+
+      '<p class="rc-sub">Readiness snapshot \u2014 Ref '+esc(out.rid)+' \u2014 '+esc(out.date)+'</p></div>'+
+      '<a class="btn btn-gold" href="/api/report" id="pdf">Download one-page PDF</a></div>'+
+      '<div class="rc-resgrid">'+cards+'</div>'+
+      '<div class="rc-cta"><h3>Ready to take the next step?</h3>'+
+      '<p>Your preliminary snapshot highlights where your institution can strengthen its preparedness. A UniMarg As-Is Study provides criterion-wise analysis, documentary verification, benchmarking and a customised improvement roadmap.</p>'+
+      '<div class="btns"><a class="btn btn-blue" href="'+ctaLink(out,'As-Is Study')+'">Request a detailed As-Is Study</a>'+
+      '<a class="btn btn-ghost" href="'+ctaLink(out,'Expert consultation')+'">Schedule an expert consultation</a></div></div>'+
+      '<p class="rc-disclaim">This preliminary assessment is an independent advisory tool developed by UniMarg using selected indicators and self-declared institutional information. It does not constitute an official accreditation decision, regulatory certification, ranking prediction or guarantee of accreditation, and does not imply affiliation with NAAC, NBA, UGC, AICTE, NIRF or the Ministry of Education. Final decisions remain with the respective authorised bodies.</p>';
+    app.innerHTML=''; app.appendChild(host);
+    window.scrollTo(0,0);
+  }
+  function ctaLink(out,svc){ var q=new URLSearchParams({topic:'accreditation-regulatory-approvals'}); return '/contact.html?'+q.toString()+'#enquiry'; }
+  function resultCard(r){
+    var badge, bcls, dial='';
+    if (r.status==='warning'){ badge='Eligibility warning'; bcls='b-warn'; }
+    else if (r.status==='review'){ badge='Review pending'; bcls='b-review'; }
+    else if (r.status==='insufficient'){ badge='Insufficient data'; bcls='b-obs'; }
+    else if (r.status==='observations'){ badge='Observations only'; bcls='b-obs'; }
+    else { badge=r.band; bcls=BANDCLS[r.band]||'b-good';
+      dial='<div class="rc-gauge"><div class="rc-dial" style="--v:'+r.index+';--c:var(--blue-dark)"><span>'+r.index+'<small>/100</small></span></div>'+
+        '<div><div class="rc-cov">Coverage '+r.coverage+'%'+(r.limitedCoverage?' (limited)':'')+'</div><div class="rc-note">'+esc(r.potential)+'</div></div></div>'; }
+    var warn = (r.gateWarnings&&r.gateWarnings.length) ? '<div class="rc-warnbox"><b>Critical eligibility note:</b> '+r.gateWarnings.map(esc).join('; ')+'</div>' : '';
+    var adv = r.advisoryEligibility ? '<div class="rc-note">Regulatory eligibility: unverified (advisory pilot).</div>' : '';
+    var bars = (r.status==='scored'||r.status==='observations'||r.status==='review') && r.domains && r.domains.length ?
+      '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered;}).slice(0,6).map(function(d){
+        return '<div class="rc-bar"><div class="bl"><span>'+esc(d.group)+'</span><span>'+Math.round(d.readiness)+'%</span></div><div class="bt"><i style="width:'+d.readiness+'%"></i></div></div>';}).join('')+'</div>' : '';
+    var strengths = (r.strengths&&r.strengths.length)?'<div class="rc-note"><b>Strengths:</b> '+r.strengths.map(esc).join(', ')+'</div>':'';
+    var prio = (r.priorities&&r.priorities.length)?'<ul class="rc-prio"><li style="border:0;font-weight:600;color:var(--ink)">Top priority areas</li>'+r.priorities.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>':'';
+    var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so we show qualitative observations rather than a headline score. Complete more fields for a scored result.</div>':'';
+    var insuffNote = r.status==='insufficient'?'<div class="rc-note">Not enough information was provided for a reliable indication (coverage below 60%).</div>':'';
+    return '<div class="rc-res"><h3>'+esc(r.framework)+' \u2014 '+esc(r.category)+' <span class="rc-badge '+bcls+'">'+esc(badge)+'</span></h3>'+
+      warn+dial+obsNote+insuffNote+bars+strengths+prio+adv+
+      '<div class="rc-note">Improvement potential: '+esc(r.potential)+'</div></div>';
+  }
+
+  renderSelect();
+})();

@@ -1,0 +1,200 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "nirf-pharmacy",
+  "framework": "NIRF",
+  "category": "Pharmacy",
+  "items": [
+    {
+      "id": 1,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Student Strength",
+      "label": "Intake records reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 2,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Student Strength",
+      "label": "Enrolment by level reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 3,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Faculty-Student Ratio",
+      "label": "Eligible students per counted faculty",
+      "inputType": "ratio",
+      "hint": "Enter students per qualifying full-time faculty (for example 18 means 18:1). Leave blank if unknown."
+    },
+    {
+      "id": 4,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Faculty Qualification",
+      "label": "FRA per category definition (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 5,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Faculty Experience",
+      "label": "Faculty experience bands reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 6,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Financial Resources",
+      "label": "Capital expenditure reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 7,
+      "domain": "Teaching, Learning & Resources",
+      "subdomain": "Teaching, Learning & Resources: Financial Resources",
+      "label": "Operating expenditure reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 8,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Publications",
+      "label": "Publication identifiers checked",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 9,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Publications",
+      "label": "Author affiliations reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 10,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Quality of Publications",
+      "label": "Citation source coverage checked",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 11,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Quality of Publications",
+      "label": "Duplicate records resolved",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 12,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: IPR & Patents",
+      "label": "Published and granted patent records separated",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 13,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Projects & Professional Practice",
+      "label": "Sponsored receipts reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 14,
+      "domain": "Research & Professional Practice",
+      "subdomain": "Research & Professional Practice: Projects & Professional Practice",
+      "label": "Professional practice income classified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 15,
+      "domain": "Graduation Outcomes",
+      "subdomain": "Graduation Outcomes: University Examinations",
+      "label": "Ng per category definition (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 16,
+      "domain": "Graduation Outcomes",
+      "subdomain": "Graduation Outcomes: Placement & Higher Studies",
+      "label": "Placement rate plus higher study rate (%)",
+      "inputType": "percent",
+      "hint": "Enter a percentage from 0 to 100. Leave blank if unknown; enter 0 only for a true zero."
+    },
+    {
+      "id": 17,
+      "domain": "Graduation Outcomes",
+      "subdomain": "Graduation Outcomes: Median Salary",
+      "label": "Median salary series reconciled to placement records",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 18,
+      "domain": "Graduation Outcomes",
+      "subdomain": "Graduation Outcomes: PhD Graduated",
+      "label": "Doctoral awards reconciled",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 19,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Region Diversity",
+      "label": "Other-state counts verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 20,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Region Diversity",
+      "label": "International counts verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 21,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Women Diversity",
+      "label": "Women student counts verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 22,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Women Diversity",
+      "label": "Women faculty counts verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 23,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Economically/Socially Challenged Students",
+      "label": "Financial support records verified",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    },
+    {
+      "id": 24,
+      "domain": "Outreach & Inclusivity",
+      "subdomain": "Outreach & Inclusivity: Facilities for Physically Challenged",
+      "label": "Accessibility evidence reviewed",
+      "inputType": "stage",
+      "hint": "0 = not in place, 1 = partial or unverified, 2 = fully in place with dated records. Leave blank if unknown."
+    }
+  ]
+}

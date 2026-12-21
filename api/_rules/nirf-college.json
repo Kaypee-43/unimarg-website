@@ -1,0 +1,194 @@
+{
+  "version": "optionb-0.1-2026-12-21",
+  "slug": "nirf-college",
+  "framework": "NIRF",
+  "category": "College",
+  "applicableWeight": 100.0,
+  "items": [
+    {
+      "id": 1,
+      "domain": "TLR SS",
+      "group": "Teaching, Learning & Resources",
+      "label": "Intake records reconciled",
+      "rule": "Stage",
+      "weight": 4.444444444444445,
+      "inputType": "stage"
+    },
+    {
+      "id": 2,
+      "domain": "TLR SS",
+      "group": "Teaching, Learning & Resources",
+      "label": "Enrolment by level reconciled",
+      "rule": "Stage",
+      "weight": 4.444444444444445,
+      "inputType": "stage"
+    },
+    {
+      "id": 3,
+      "domain": "TLR FSR",
+      "group": "Teaching, Learning & Resources",
+      "label": "Eligible students per counted faculty",
+      "rule": "SFR",
+      "weight": 13.33333333333333,
+      "inputType": "ratio",
+      "target": 20,
+      "cutoff": 70
+    },
+    {
+      "id": 4,
+      "domain": "TLR FQ",
+      "group": "Teaching, Learning & Resources",
+      "label": "FRA per category definition (%)",
+      "rule": "P75",
+      "weight": 4.444444444444445,
+      "inputType": "percent",
+      "divisor": 75
+    },
+    {
+      "id": 5,
+      "domain": "TLR FE",
+      "group": "Teaching, Learning & Resources",
+      "label": "Faculty experience bands reconciled",
+      "rule": "Stage",
+      "weight": 4.444444444444445,
+      "inputType": "stage"
+    },
+    {
+      "id": 6,
+      "domain": "TLR FRU",
+      "group": "Teaching, Learning & Resources",
+      "label": "Capital expenditure reconciled",
+      "rule": "Stage",
+      "weight": 6.666666666666666,
+      "inputType": "stage"
+    },
+    {
+      "id": 7,
+      "domain": "TLR FRU",
+      "group": "Teaching, Learning & Resources",
+      "label": "Operating expenditure reconciled",
+      "rule": "Stage",
+      "weight": 6.666666666666666,
+      "inputType": "stage"
+    },
+    {
+      "id": 8,
+      "domain": "RP PU",
+      "group": "Research & Professional Practice",
+      "label": "Publication identifiers checked",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 9,
+      "domain": "RP PU",
+      "group": "Research & Professional Practice",
+      "label": "Author affiliations reconciled",
+      "rule": "Stage",
+      "weight": 5.833333333333333,
+      "inputType": "stage"
+    },
+    {
+      "id": 10,
+      "domain": "RP QP",
+      "group": "Research & Professional Practice",
+      "label": "Citation source coverage checked",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 11,
+      "domain": "RP QP",
+      "group": "Research & Professional Practice",
+      "label": "Duplicate records resolved",
+      "rule": "Stage",
+      "weight": 2.5,
+      "inputType": "stage"
+    },
+    {
+      "id": 12,
+      "domain": "GO GUE",
+      "group": "Graduation Outcomes",
+      "label": "Ng per category definition (%)",
+      "rule": "P80",
+      "weight": 11.11111111111111,
+      "inputType": "percent",
+      "divisor": 80
+    },
+    {
+      "id": 13,
+      "domain": "GO GPH",
+      "group": "Graduation Outcomes",
+      "label": "Placement rate plus higher study rate (%)",
+      "rule": "P100",
+      "weight": 11.11111111111111,
+      "inputType": "percent",
+      "divisor": 100
+    },
+    {
+      "id": 14,
+      "domain": "GO GMS",
+      "group": "Graduation Outcomes",
+      "label": "Median salary series reconciled to placement records",
+      "rule": "Stage",
+      "weight": 5.555555555555555,
+      "inputType": "stage"
+    },
+    {
+      "id": 15,
+      "domain": "OI RD",
+      "group": "Outreach & Inclusivity",
+      "label": "Other-state counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 16,
+      "domain": "OI RD",
+      "group": "Outreach & Inclusivity",
+      "label": "International counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 17,
+      "domain": "OI WD",
+      "group": "Outreach & Inclusivity",
+      "label": "Women student counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 18,
+      "domain": "OI WD",
+      "group": "Outreach & Inclusivity",
+      "label": "Women faculty counts verified",
+      "rule": "Stage",
+      "weight": 1.666666666666667,
+      "inputType": "stage"
+    },
+    {
+      "id": 19,
+      "domain": "OI ESCS",
+      "group": "Outreach & Inclusivity",
+      "label": "Financial support records verified",
+      "rule": "Stage",
+      "weight": 2.222222222222222,
+      "inputType": "stage"
+    },
+    {
+      "id": 20,
+      "domain": "OI PCS",
+      "group": "Outreach & Inclusivity",
+      "label": "Accessibility evidence reviewed",
+      "rule": "Stage",
+      "weight": 2.222222222222222,
+      "inputType": "stage"
+    }
+  ]
+}

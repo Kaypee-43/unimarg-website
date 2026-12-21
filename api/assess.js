@@ -1,0 +1,162 @@
+// Institutional Readiness Check - server-side assessment endpoint (Option B pilot).
+// Computes all selected frameworks server-side, enforces the mandatory lead-capture
+// gate, writes the lead to the existing BD CRM, then signs a result token so the
+// dashboard and one-page PDF can be shown. Raw answers and weights never leave the server.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { compute, computeGate } = require('./_engine.js');
+const { sign } = require('./_gate.js');
+
+const FUNCTION_ENDPOINT = 'https://zpbfztddhneymyvdnyav.supabase.co/functions/v1/bd-capture-lead';
+const FORM_ENDPOINT = 'https://formspree.io/f/xgoglqyd';
+const RULES_DIR = path.join(__dirname, '_rules');
+const RESULT_TTL = 60 * 60 * 24 * 7; // 7 days
+
+let GATES = null;
+function gates() { if (!GATES) GATES = JSON.parse(fs.readFileSync(path.join(RULES_DIR, '_gates.json'))); return GATES; }
+const RULE_CACHE = {};
+function loadRule(slug) {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null; // allow-list by shape, prevents traversal
+  if (RULE_CACHE[slug]) return RULE_CACHE[slug];
+  const p = path.join(RULES_DIR, slug + '.json');
+  if (!fs.existsSync(p)) return null;
+  return (RULE_CACHE[slug] = JSON.parse(fs.readFileSync(p)));
+}
+
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const phoneOk = (v) => String(v).replace(/[^\d]/g, '').length >= 7;
+const esc = (s) => String(s == null ? '' : s).slice(0, 300);
+
+async function readBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  let raw = ''; for await (const c of req) raw += c;
+  try { return JSON.parse(raw || '{}'); } catch (e) { return {}; }
+}
+
+// Decide what each framework is allowed to reveal, from the computed score + gate.
+function present(slug, res, gate) {
+  const potentialOf = (idx, release) => {
+    if (release === 'insufficient') return 'Requires expert evaluation';
+    if (idx == null) return 'Requires expert evaluation';
+    if (idx < 55) return 'High improvement potential';
+    if (idx < 75) return 'Moderate improvement potential';
+    return 'Limited improvement potential';
+  };
+  const pretty = (s) => String(s).replace(/^\d+\s*/, '');
+  const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered }));
+  const out = {
+    framework: res.framework, category: res.category, slug,
+    coverage: res.coverage, release: res.release,
+    domains: prettyDomains, priorities: res.priorities.map(pretty), strengths: res.strengths.map(pretty),
+    gateCode: gate.code, gateWarnings: gate.warnings, gateUnresolved: gate.unresolved,
+    advisoryEligibility: !!gate.advisoryEligibility,
+    showNumber: false, band: null, index: null, status: '', potential: '',
+  };
+  if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; return out; }
+  if (gate.code === 1) { out.status = 'review'; out.potential = potentialOf(res.index, res.release); return out; }
+  // gate clear
+  if (res.release === 'insufficient') { out.status = 'insufficient'; out.potential = 'Requires expert evaluation'; return out; }
+  if (res.release === 'observations' || res.straddle || res.missingDomain) {
+    out.status = 'observations'; out.potential = potentialOf(res.index, res.release); return out;
+  }
+  // limited or full coverage, firm band allowed
+  out.status = 'scored'; out.showNumber = true; out.band = res.classification;
+  out.index = res.index; out.limitedCoverage = res.release === 'limited';
+  out.potential = potentialOf(res.index, res.release);
+  return out;
+}
+
+function refNumber() {
+  const d = new Date();
+  const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return 'UM-' + ymd + '-' + rand;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Method not allowed' }); return; }
+  const secret = process.env.GATE_SECRET;
+  if (!secret) { res.status(500).json({ ok: false, error: 'Server not configured' }); return; }
+
+  const d = await readBody(req);
+  if (d._gotcha) { res.status(200).json({ ok: true }); return; } // honeypot
+
+  const selected = Array.isArray(d.profiles) ? d.profiles.slice(0, 6) : [];
+  if (!selected.length) { res.status(400).json({ ok: false, error: 'No assessment selected.' }); return; }
+
+  const c = d.contact || {};
+  const name = esc(c.name).trim(), designation = esc(c.designation).trim();
+  const institution = esc(c.institution).trim(), email = esc(c.email).trim();
+  const mobile = esc(c.mobile).trim(), city = esc(c.city).trim(), state = esc(c.state).trim();
+  if (!name) { res.status(400).json({ ok: false, error: 'Please enter your full name.' }); return; }
+  if (!designation) { res.status(400).json({ ok: false, error: 'Please select your designation.' }); return; }
+  if (!institution) { res.status(400).json({ ok: false, error: 'Please enter your institution name.' }); return; }
+  if (!emailOk(email)) { res.status(400).json({ ok: false, error: 'Please enter a valid official email address.' }); return; }
+  if (!phoneOk(mobile)) { res.status(400).json({ ok: false, error: 'Please enter a valid mobile number.' }); return; }
+  if (c.contactConsent !== true) { res.status(400).json({ ok: false, error: 'Please agree to be contacted to view your results.' }); return; }
+
+  // Compute every selected framework server-side.
+  const answers = d.answers || {}, gateAnswers = d.gates || {};
+  const results = [];
+  for (const slug of selected) {
+    const rule = loadRule(slug);
+    if (!rule) { res.status(400).json({ ok: false, error: 'Unknown assessment: ' + esc(slug) }); return; }
+    const score = compute(rule, answers[slug] || {});
+    const gate = computeGate(gates().routes[slug], gateAnswers[slug] || {});
+    results.push(present(slug, score, gate));
+  }
+
+  const rid = refNumber();
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const summary = results.map(r => r.framework + ' ' + r.category + ': ' +
+    (r.status === 'scored' ? (r.band + (r.showNumber ? ' (' + r.index + '/100, coverage ' + r.coverage + '%)' : ''))
+      : r.status === 'warning' ? 'Critical eligibility warning'
+      : r.status === 'review' ? 'Eligibility review pending'
+      : r.status === 'insufficient' ? 'Insufficient information'
+      : 'Observations only (coverage ' + r.coverage + '%)')).join(' | ');
+
+  // Lead payload (allowed, aggregate only; no raw answers, no exact deficits).
+  const interest = 'Readiness Check: ' + results.map(r => r.framework + '/' + r.category).join(', ');
+  const message = [
+    'Ref ' + rid, 'Designation: ' + designation, 'City/State: ' + city + '/' + state,
+    'Summary: ' + summary,
+    'Priority areas: ' + results.flatMap(r => r.priorities).slice(0, 5).join('; '),
+    'Target year: ' + esc(c.targetYear), 'Prep stage: ' + esc(c.prepStage),
+    'Interested service: ' + esc(c.interestedService), 'Preferred time: ' + esc(c.preferredTime),
+    'As-Is Study interest: ' + (c.asIsInterest ? 'Yes' : 'No'),
+    'Marketing consent: ' + (c.marketingConsent ? 'Yes' : 'No'),
+    'Consultation consent: ' + (c.consultConsent ? 'Yes' : 'No'),
+  ].join(' | ');
+  const a = d.attribution || {};
+
+  fetch(FORM_ENDPOINT, { method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, organisation: institution, email, phone: mobile,
+      topic: interest, message, _subject: 'Readiness Check lead: ' + institution }) }).catch(() => {});
+
+  try {
+    const r = await fetch(FUNCTION_ENDPOINT, { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, org: institution, phone: mobile, email, interest, message,
+        consent: true, utm_source: a.utm_source || '', utm_medium: a.utm_medium || '',
+        utm_campaign: a.utm_campaign || '', utm_term: a.utm_term || '', utm_content: a.utm_content || '',
+        gclid: a.gclid || '', landing_page: a.landing_page || '', referrer: a.referrer || '' }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw new Error('capture failed');
+  } catch (e) {
+    res.status(502).json({ ok: false, error: 'Something went wrong saving your details. Please email info@unimarg.in or call 079 3582 1805.' });
+    return;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const payload = { rid, date: dateStr, institution, city, state,
+    frameworks: results.map(r => ({ fw: r.framework, cat: r.category, status: r.status,
+      band: r.band, index: r.showNumber ? r.index : null, coverage: r.coverage,
+      potential: r.potential, priorities: r.priorities, strengths: r.strengths,
+      warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility })),
+    iat: now, exp: now + RESULT_TTL };
+  const token = sign(payload, secret);
+  res.setHeader('Set-Cookie', `um_result=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${RESULT_TTL}`);
+  res.status(200).json({ ok: true, rid, date: dateStr, institution, results, token });
+};
