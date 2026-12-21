@@ -1,6 +1,6 @@
 {
  "version": "optionb-0.1-2026-12-21",
- "note": "Route-specific eligibility pre-screen. Derives the MOST RESTRICTIVE code (0 warning, 1 unresolved, 2 clear). Advisory pilot only; official pre-qualifier forms and operative notices prevail. Thresholds verified against supplied NBA pre-qualifiers and General Manual; NAAC is advisory (eligibility labelled unverified).",
+ "note": "Route-specific eligibility pre-screen. Derives the MOST RESTRICTIVE code (0 warning, 1 unresolved, 2 clear). Advisory pilot only; official pre-qualifier forms and operative notices prevail. Thresholds verified against supplied NBA pre-qualifiers and General Manual; NAAC is advisory (eligibility labelled unverified). nba-mba gate holds the four pre-visit qualifiers in the supplied dated pro-forma 1-PQ-PG-MAG-26-15-2026 (26 May 2026): 3 graduated batches, PhD >=20%, 2 Prof or 1 Prof+1 Assoc with PhD, SFR <=25:1. Admission and placement remain assessment INDICATORS (scored questions), NOT disqualification gates; a generic public PG-Mgmt PDF listed 60% admission/placement but the dated official form does not.",
  "routes": {
   "naac-university": {
    "advisoryEligibility": true,
@@ -205,37 +205,30 @@
      "label": "For each management programme: two Professors, or one Professor and one Associate Professor, regular with PhD, in both years",
      "kind": "bool",
      "critical": true
-    },
-    {
-     "id": "g_admissions",
-     "label": "Admissions at least 60% of sanctioned intake (current year, or average of current and two preceding years)",
-     "kind": "min",
-     "threshold": 60,
-     "uiType": "number",
-     "unit": "%",
-     "critical": true,
-     "help": "Share of sanctioned intake actually admitted."
-    },
-    {
-     "id": "g_placement",
-     "label": "Placement, higher studies and entrepreneurship together at least 60% (average of three preceding years)",
-     "kind": "min",
-     "threshold": 60,
-     "uiType": "number",
-     "unit": "%",
-     "critical": true,
-     "help": "Graduates placed, in higher study or entrepreneurship, as a share of those eligible."
     }
    ]
   },
   "nirf-overall": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF participation rules for this category and year",
-     "kind": "bool",
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
      "critical": true,
-     "help": "Category participation per the NIRF Overall introduction."
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
+    },
+    {
+     "id": "g_students",
+     "label": "Total sanctioned or enrolled students across all full-time programmes",
+     "kind": "min",
+     "threshold": 1000,
+     "uiType": "number",
+     "unit": "students",
+     "critical": true,
+     "help": "Overall ranking needs at least 1000 students. Institutions below 1000 are eligible only for discipline-specific ranking."
     },
     {
      "id": "g_years",
@@ -248,15 +241,18 @@
   "nirf-university": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF University-category participation rules",
-     "kind": "bool",
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
      "critical": true,
-     "help": "State Public Universities use a separate 1:20 ratio rule and need revalidation."
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
     },
     {
      "id": "g_years",
-     "label": "Three reference years of data are available",
+     "label": "Three reference years of data are available for the required metrics",
      "kind": "bool",
      "critical": false
     }
@@ -265,14 +261,18 @@
   "nirf-college": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF College-category participation rules",
-     "kind": "bool",
-     "critical": true
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
+     "critical": true,
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
     },
     {
      "id": "g_years",
-     "label": "Three reference years of data are available",
+     "label": "Three reference years of data are available for the required metrics",
      "kind": "bool",
      "critical": false
     }
@@ -281,14 +281,18 @@
   "nirf-engineering": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF Engineering-category participation rules",
-     "kind": "bool",
-     "critical": true
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
+     "critical": true,
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
     },
     {
      "id": "g_years",
-     "label": "Three reference years of data are available",
+     "label": "Three reference years of data are available for the required metrics",
      "kind": "bool",
      "critical": false
     }
@@ -297,14 +301,18 @@
   "nirf-management": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF Management-category participation rules",
-     "kind": "bool",
-     "critical": true
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
+     "critical": true,
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
     },
     {
      "id": "g_years",
-     "label": "Three reference years of data are available",
+     "label": "Three reference years of data are available for the required metrics",
      "kind": "bool",
      "critical": false
     }
@@ -313,14 +321,18 @@
   "nirf-pharmacy": {
    "questions": [
     {
-     "id": "g_participate",
-     "label": "The institution meets NIRF Pharmacy-category participation rules",
-     "kind": "bool",
-     "critical": true
+     "id": "g_grad",
+     "label": "Batches graduated from full-time programmes of at least three years (UG) or two years (PG)",
+     "kind": "min",
+     "threshold": 3,
+     "uiType": "number",
+     "unit": "batches",
+     "critical": true,
+     "help": "NIRF ranks only institutions that have graduated at least three such batches."
     },
     {
      "id": "g_years",
-     "label": "Three reference years of data are available",
+     "label": "Three reference years of data are available for the required metrics",
      "kind": "bool",
      "critical": false
     }

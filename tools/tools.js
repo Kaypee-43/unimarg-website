@@ -114,8 +114,10 @@
   function nextSeg(){ if(state.seg===0){state.seg=1;} else {state.seg=0; state.idx++;} renderSegment(); }
   function prevSeg(){ if(state.seg===1){state.seg=0;} else { if(state.idx===0) return renderSelect(); state.idx--; state.seg=1; } renderSegment(); }
 
+  function isAnswered(v){ if(v==null||v==='') return false;
+    if(typeof v==='object') return v.n!=null&&v.n!==''&&v.d!=null&&v.d!==''; return true; }
   function progressPct(){ var tot=0,ans=0; state.selected.forEach(function(s){ var m=state.manifests[s.slug];
-    tot+=m.items.length; var a=state.answers[s.slug]; m.items.forEach(function(it){ if(a[it.id]!=null&&a[it.id]!=='') ans++; }); });
+    tot+=m.items.length; var a=state.answers[s.slug]; m.items.forEach(function(it){ if(isAnswered(a[it.id])) ans++; }); });
     return tot?Math.round(100*ans/tot):0; }
 
   // ---------- GATE ----------
@@ -161,9 +163,18 @@
       '<div id="qlist"></div><div class="rc-actions"><button class="btn btn-ghost" id="qback">Back</button><button class="btn btn-blue" id="qnext">'+(state.idx===state.selected.length-1?'Continue to your details':'Next framework')+'</button></div></div>';
     app.innerHTML=''; app.appendChild(host);
     var qlist=host.querySelector('#qlist'), lastGroup='';
+    if (m.variant){ state.variants=state.variants||{};
+      if(state.variants[sel.slug]==null) state.variants[sel.slug]=m.variant.default;
+      var vw=el('div','rc-variant');
+      vw.innerHTML='<span class="q-label">'+esc(m.variant.label)+'</span>'+(m.variant.help?'<div class="q-hint">'+esc(m.variant.help)+'</div>':'')+
+        '<div class="rc-seg">'+m.variant.options.map(function(o){return '<button type="button" data-v="'+esc(o.value)+'" class="'+(state.variants[sel.slug]===o.value?'on':'')+'">'+esc(o.label)+'</button>';}).join('')+'</div>';
+      vw.querySelectorAll('.rc-seg button').forEach(function(b){ b.addEventListener('click',function(){
+        vw.querySelectorAll('.rc-seg button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+        state.variants[sel.slug]=b.getAttribute('data-v'); state.dirty=true; }); });
+      qlist.appendChild(vw); }
     var domTotals={}; m.items.forEach(function(it){ domTotals[it.domain]=(domTotals[it.domain]||0)+1; });
     var domCountEls={};
-    function updDomains(){ var seen={}; m.items.forEach(function(it){ if(ans[it.id]!=null&&ans[it.id]!=='') seen[it.domain]=(seen[it.domain]||0)+1; });
+    function updDomains(){ var seen={}; m.items.forEach(function(it){ if(isAnswered(ans[it.id])) seen[it.domain]=(seen[it.domain]||0)+1; });
       Object.keys(domCountEls).forEach(function(d){ domCountEls[d].textContent=(seen[d]||0)+'/'+domTotals[d]; }); }
     function upd(){ state.dirty=true; host.querySelector('#ppct').textContent=progressPct()+'%'; host.querySelector('#pbar').style.width=progressPct()+'%'; updDomains(); }
     m.items.forEach(function(it){
@@ -179,6 +190,19 @@
         w.querySelectorAll('.rc-seg button').forEach(function(b){ b.addEventListener('click',function(){
           w.querySelectorAll('.rc-seg button').forEach(function(x){x.classList.remove('on');});
           var v=b.getAttribute('data-v'); if(v==='unk'){ delete ans[it.id]; b.classList.add('on'); } else { ans[it.id]=Number(v); b.classList.add('on'); } upd(); }); });
+      } else if (it.inputType==='count2'){
+        var co=(cur&&typeof cur==='object')?cur:{};
+        w.innerHTML=hdr+'<div class="rc-pair">'+
+          '<label><span>'+esc(it.numLabel||'Count')+'</span><input type="number" inputmode="numeric" min="0" step="1" data-k="n" value="'+(co.n!=null&&co.n!==''?esc(co.n):'')+'"></label>'+
+          '<label><span>'+esc(it.denLabel||'Total')+'</span><input type="number" inputmode="numeric" min="0" step="1" data-k="d" value="'+(co.d!=null&&co.d!==''?esc(co.d):'')+'"></label>'+
+          '<button type="button" class="unkbtn'+(cur==null?'':'')+'">Information unavailable</button><div class="rc-derived" aria-live="polite"></div></div>';
+        var ins=w.querySelectorAll('input'),unk=w.querySelector('.unkbtn'),der=w.querySelector('.rc-derived');
+        function sync(){ var o={}; ins.forEach(function(x){ var v=x.value; if(v!=='') o[x.getAttribute('data-k')]=Number(v); });
+          if(o.n==null&&o.d==null){ delete ans[it.id]; der.textContent=''; }
+          else { ans[it.id]=o; der.textContent=(o.n!=null&&o.d!=null&&o.d>0)?('= '+Math.round(Math.min(o.n/o.d,1)*1000)/10+'%'):''; }
+          unk.classList.remove('on'); upd(); }
+        ins.forEach(function(x){ x.addEventListener('input',sync); });
+        unk.addEventListener('click',function(){ delete ans[it.id]; ins.forEach(function(x){x.value='';}); der.textContent=''; unk.classList.add('on'); upd(); });
       } else {
         var unit=it.inputType==='percent'?'%':(it.inputType==='ratio'?':1':'');
         w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Information unavailable</button></div>';
@@ -211,7 +235,7 @@
     var out;
     try{
       var r=await fetch('/api/precheck',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ profiles:state.selected.map(function(s){return s.slug;}), answers:state.answers })});
+        body:JSON.stringify({ profiles:state.selected.map(function(s){return s.slug;}), answers:state.answers, variants:state.variants||{} })});
       out=await r.json(); if(!r.ok||!out.ok) throw new Error(out.error||'failed');
     }catch(e){ host.querySelector('#coverr').textContent='Could not check coverage. Please try again.'; host.querySelector('#coverr').style.display='block'; return; }
     var rows=out.results.map(function(r){ var m=COVMSG[r.band]||COVMSG.observations;
@@ -276,7 +300,7 @@
     try{
       var res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({ profiles:state.selected.map(function(s){return s.slug;}),
-          answers:state.answers, gates:state.gateAns, contact:c, attribution:attribution() })});
+          answers:state.answers, gates:state.gateAns, variants:state.variants||{}, contact:c, attribution:attribution() })});
       var out=await res.json().catch(function(){return{};});
       if(!res.ok||!out.ok) throw new Error(out.error||'failed');
       if(PROD && window.gtag) gtag('event','conversion',{send_to:'AW-18480187105/O8MGCOzZkokdEOGNhexE',value:0,currency:'INR'});
@@ -320,9 +344,13 @@
     else if (r.status==='insufficient'){ badge='Insufficient data'; bcls='b-obs'; }
     else if (r.status==='observations'){ badge='Observations only'; bcls='b-obs'; }
     else { badge=r.band; bcls=BANDCLS[r.band]||'b-good';
-      dial='<div class="rc-gauge"><div class="rc-dial" style="--v:'+r.index+';--c:var(--blue-dark)"><span>'+r.index+'<small>/100</small></span></div>'+
+      var gnum = (r.showNumber&&r.index!=null) ? '<div class="rc-dial" style="--v:'+r.index+';--c:var(--blue-dark)"><span>'+r.index+'<small>/100</small></span></div>'
+        : '<div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(r.band)+'</span></div>';
+      dial='<div class="rc-gauge">'+gnum+
         '<div><div class="rc-cov">Coverage '+r.coverage+'%'+(r.limitedCoverage?' (limited)':'')+'</div><div class="rc-note">'+esc(r.potential)+'</div></div></div>'; }
+    var capped = r.outcomesCapped ? '<div class="rc-warnbox"><b>Headline held:</b> your documentation is strong, but the measurable outcomes you reported are weak by comparison. We do not show a headline number on documentation alone. An independent As-Is Study confirms where the real gaps are.</div>' : '';
     var warn = (r.gateWarnings&&r.gateWarnings.length) ? '<div class="rc-warnbox"><b>Critical eligibility note:</b> '+r.gateWarnings.map(esc).join('; ')+'</div>' : '';
+    var review = (r.status==='review'&&r.gateUnresolved&&r.gateUnresolved.length) ? '<div class="rc-warnbox"><b>Manual review required:</b> eligibility could not be confirmed from the information given. A specialist should verify: '+r.gateUnresolved.map(esc).join('; ')+'.</div>' : '';
     var adv = r.advisoryEligibility ? '<div class="rc-note">Regulatory eligibility: unverified (advisory pilot).</div>' : '';
     var bars = (r.status==='scored'||r.status==='observations'||r.status==='review') && r.domains && r.domains.length ?
       '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered;}).slice(0,6).map(function(d){
@@ -332,8 +360,8 @@
     var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so we show qualitative observations rather than a headline score. Complete more fields for a scored result.</div>':'';
     var insuffNote = r.status==='insufficient'?'<div class="rc-note">Not enough information was provided for a reliable indication (coverage below 60%).</div>':'';
     return '<div class="rc-res"><h3>'+esc(r.framework)+' \u2014 '+esc(r.category)+' <span class="rc-badge '+bcls+'">'+esc(badge)+'</span></h3>'+
-      warn+dial+obsNote+insuffNote+bars+strengths+prio+adv+
-      '<div class="rc-note">Improvement potential: '+esc(r.potential)+'</div></div>';
+      warn+review+capped+dial+obsNote+insuffNote+bars+strengths+prio+adv+
+      '<div class="rc-note">Indicative outlook: '+esc(r.potential)+'</div></div>';
   }
 
   window.addEventListener('beforeunload', function (e) { if (state.dirty && !state.done) { e.preventDefault(); e.returnValue = ''; } });

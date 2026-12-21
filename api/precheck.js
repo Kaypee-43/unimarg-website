@@ -29,11 +29,12 @@ module.exports = async function handler(req, res) {
   const selected = Array.isArray(d.profiles) ? d.profiles.slice(0, 6) : [];
   if (!selected.length) { res.status(400).json({ ok: false, error: 'No assessment selected.' }); return; }
   const answers = d.answers || {};
+  const variants = d.variants || {};
   const out = [];
   for (const slug of selected) {
     const rule = loadRule(slug);
     if (!rule) { res.status(400).json({ ok: false, error: 'Unknown assessment.' }); return; }
-    const s = compute(rule, answers[slug] || {});
+    const s = compute(rule, answers[slug] || {}, variants[slug]);
     // release: insufficient (<60) | observations (60-<80) | limited (80-<90) | full (>=90)
     out.push({
       slug, framework: s.framework, category: s.category,

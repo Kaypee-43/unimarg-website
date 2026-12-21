@@ -1,240 +1,283 @@
 {
-  "version": "optionb-0.1-2026-12-21",
-  "slug": "nba-mba",
-  "framework": "NBA",
-  "category": "MBA / PGDM (PG Management)",
-  "applicableWeight": 100.0,
-  "items": [
-    {
-      "id": 1,
-      "domain": "1 Mission",
-      "group": "1 Mission",
-      "label": "Programme objectives reviewed",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
+ "version": "optionb-0.1-2026-12-21",
+ "slug": "nba-mba",
+ "framework": "NBA",
+ "category": "MBA / PGDM (PG Management)",
+ "applicableWeight": 100.0,
+ "items": [
+  {
+   "id": 1,
+   "domain": "1 Mission",
+   "group": "1 Mission",
+   "label": "Programme objectives reviewed",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  },
+  {
+   "id": 2,
+   "domain": "1 Mission",
+   "group": "1 Mission",
+   "label": "Mission shared with stakeholders",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  },
+  {
+   "id": 3,
+   "domain": "2 Governance",
+   "group": "2 Governance",
+   "label": "Governance decisions tracked",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 4,
+   "domain": "2 Governance",
+   "group": "2 Governance",
+   "label": "Audited programme spend reconciled",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 5,
+   "domain": "3 Outcomes",
+   "group": "3 Outcomes",
+   "label": "Courses mapped to outcomes (%)",
+   "rule": "P100",
+   "weight": 5.0,
+   "inputType": "percent",
+   "divisor": 100
+  },
+  {
+   "id": 6,
+   "domain": "3 Outcomes",
+   "group": "3 Outcomes",
+   "label": "Outcome attainment reviewed",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 7,
+   "domain": "4 Curriculum",
+   "group": "4 Curriculum",
+   "label": "Industry input applied",
+   "rule": "Stage",
+   "weight": 4.166666666666667,
+   "inputType": "stage"
+  },
+  {
+   "id": 8,
+   "domain": "4 Curriculum",
+   "group": "4 Curriculum",
+   "label": "Experiential learning assessed",
+   "rule": "Stage",
+   "weight": 4.166666666666667,
+   "inputType": "stage"
+  },
+  {
+   "id": 9,
+   "domain": "4 Curriculum",
+   "group": "4 Curriculum",
+   "label": "Teaching quality reviewed",
+   "rule": "Stage",
+   "weight": 4.166666666666667,
+   "inputType": "stage"
+  },
+  {
+   "id": 10,
+   "domain": "5 Students",
+   "group": "5 Students",
+   "label": "Admissions against sanctioned intake",
+   "rule": "Count2",
+   "weight": 3.333333333333333,
+   "inputType": "count2",
+   "numLabel": "Students admitted in the most recent first-year intake",
+   "denLabel": "Sanctioned intake for that year"
+  },
+  {
+   "id": 11,
+   "domain": "5 Students",
+   "group": "5 Students",
+   "label": "Students completing in minimum duration",
+   "rule": "Count2",
+   "weight": 3.333333333333333,
+   "inputType": "count2",
+   "numLabel": "Students who completed the programme in the minimum duration (most recent completed batch)",
+   "denLabel": "Students admitted in the first year of that batch"
+  },
+  {
+   "id": 12,
+   "domain": "5 Students",
+   "group": "5 Students",
+   "label": "Placement, higher studies and entrepreneurship",
+   "rule": "Count2",
+   "weight": 3.333333333333333,
+   "inputType": "count2",
+   "numLabel": "Graduates placed, in higher study, or self-employed (most recent completed batch)",
+   "denLabel": "Students admitted in the first year of that batch"
+  },
+  {
+   "id": 13,
+   "domain": "6 Faculty",
+   "group": "6 Faculty",
+   "label": "Eligible faculty roster checked",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 14,
+   "domain": "6 Faculty",
+   "group": "6 Faculty",
+   "label": "Faculty with PhD (%)",
+   "rule": "P100",
+   "weight": 5.0,
+   "inputType": "percent",
+   "divisor": 100
+  },
+  {
+   "id": 15,
+   "domain": "6 Faculty",
+   "group": "6 Faculty",
+   "label": "Faculty retention (%)",
+   "rule": "P100",
+   "weight": 5.0,
+   "inputType": "percent",
+   "divisor": 100
+  },
+  {
+   "id": 16,
+   "domain": "6 Faculty",
+   "group": "6 Faculty",
+   "label": "Research contributions recorded",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 17,
+   "domain": "6 Faculty",
+   "group": "6 Faculty",
+   "label": "Professional practice documented",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 18,
+   "domain": "7 Connections",
+   "group": "7 Connections",
+   "label": "Industry projects evidenced",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 19,
+   "domain": "7 Connections",
+   "group": "7 Connections",
+   "label": "International engagement outcomes reviewed",
+   "rule": "Stage",
+   "weight": 5.0,
+   "inputType": "stage"
+  },
+  {
+   "id": 20,
+   "domain": "8 Infrastructure",
+   "group": "8 Infrastructure",
+   "label": "Digital learning resources used",
+   "rule": "Stage",
+   "weight": 3.75,
+   "inputType": "stage"
+  },
+  {
+   "id": 21,
+   "domain": "8 Infrastructure",
+   "group": "8 Infrastructure",
+   "label": "Facilities accessibility reviewed",
+   "rule": "Stage",
+   "weight": 3.75,
+   "inputType": "stage"
+  },
+  {
+   "id": 22,
+   "domain": "9 Alumni",
+   "group": "9 Alumni",
+   "label": "Alumni outcomes tracked",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  },
+  {
+   "id": 23,
+   "domain": "9 Alumni",
+   "group": "9 Alumni",
+   "label": "Alumni participation recorded",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  },
+  {
+   "id": 24,
+   "domain": "10 Improvement",
+   "group": "10 Improvement",
+   "label": "Prior review actions completed",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  },
+  {
+   "id": 25,
+   "domain": "10 Improvement",
+   "group": "10 Improvement",
+   "label": "Impact reassessed",
+   "rule": "Stage",
+   "weight": 2.5,
+   "inputType": "stage"
+  }
+ ],
+ "variant": {
+  "id": "inst_type",
+  "label": "Institutional autonomy for this programme",
+  "help": "NBA Criterion 4 (Curriculum and Learning Process, 125 marks) is distributed differently by autonomy: autonomous and university programmes carry more curriculum-design weight; affiliated programmes carry more learning-process weight.",
+  "options": [
+   {
+    "value": "autonomous",
+    "label": "Autonomous, University, Deemed or INI programme"
+   },
+   {
+    "value": "affiliated",
+    "label": "Affiliated (non-autonomous) programme"
+   }
+  ],
+  "default": "affiliated",
+  "overrides": {
+   "autonomous": {
+    "7": {
+     "weight": 5.0
     },
-    {
-      "id": 2,
-      "domain": "1 Mission",
-      "group": "1 Mission",
-      "label": "Mission shared with stakeholders",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
+    "8": {
+     "weight": 3.75
     },
-    {
-      "id": 3,
-      "domain": "2 Governance",
-      "group": "2 Governance",
-      "label": "Governance decisions tracked",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 4,
-      "domain": "2 Governance",
-      "group": "2 Governance",
-      "label": "Audited programme spend reconciled",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 5,
-      "domain": "3 Outcomes",
-      "group": "3 Outcomes",
-      "label": "Courses mapped to outcomes (%)",
-      "rule": "P100",
-      "weight": 5.0,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 6,
-      "domain": "3 Outcomes",
-      "group": "3 Outcomes",
-      "label": "Outcome attainment reviewed",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 7,
-      "domain": "4 Curriculum",
-      "group": "4 Curriculum",
-      "label": "Industry input applied",
-      "rule": "Stage",
-      "weight": 4.166666666666667,
-      "inputType": "stage"
-    },
-    {
-      "id": 8,
-      "domain": "4 Curriculum",
-      "group": "4 Curriculum",
-      "label": "Experiential learning assessed",
-      "rule": "Stage",
-      "weight": 4.166666666666667,
-      "inputType": "stage"
-    },
-    {
-      "id": 9,
-      "domain": "4 Curriculum",
-      "group": "4 Curriculum",
-      "label": "Teaching quality reviewed",
-      "rule": "Stage",
-      "weight": 4.166666666666667,
-      "inputType": "stage"
-    },
-    {
-      "id": 10,
-      "domain": "5 Students",
-      "group": "5 Students",
-      "label": "Intake filled (%)",
-      "rule": "P100",
-      "weight": 3.333333333333333,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 11,
-      "domain": "5 Students",
-      "group": "5 Students",
-      "label": "Entrants completing on time (%)",
-      "rule": "P100",
-      "weight": 3.333333333333333,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 12,
-      "domain": "5 Students",
-      "group": "5 Students",
-      "label": "Graduates with verified destinations (%)",
-      "rule": "P100",
-      "weight": 3.333333333333333,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 13,
-      "domain": "6 Faculty",
-      "group": "6 Faculty",
-      "label": "Eligible faculty roster checked",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 14,
-      "domain": "6 Faculty",
-      "group": "6 Faculty",
-      "label": "Faculty with PhD (%)",
-      "rule": "P100",
-      "weight": 5.0,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 15,
-      "domain": "6 Faculty",
-      "group": "6 Faculty",
-      "label": "Faculty retention (%)",
-      "rule": "P100",
-      "weight": 5.0,
-      "inputType": "percent",
-      "divisor": 100
-    },
-    {
-      "id": 16,
-      "domain": "6 Faculty",
-      "group": "6 Faculty",
-      "label": "Research contributions recorded",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 17,
-      "domain": "6 Faculty",
-      "group": "6 Faculty",
-      "label": "Professional practice documented",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 18,
-      "domain": "7 Connections",
-      "group": "7 Connections",
-      "label": "Industry projects evidenced",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 19,
-      "domain": "7 Connections",
-      "group": "7 Connections",
-      "label": "International engagement outcomes reviewed",
-      "rule": "Stage",
-      "weight": 5.0,
-      "inputType": "stage"
-    },
-    {
-      "id": 20,
-      "domain": "8 Infrastructure",
-      "group": "8 Infrastructure",
-      "label": "Digital learning resources used",
-      "rule": "Stage",
-      "weight": 3.75,
-      "inputType": "stage"
-    },
-    {
-      "id": 21,
-      "domain": "8 Infrastructure",
-      "group": "8 Infrastructure",
-      "label": "Facilities accessibility reviewed",
-      "rule": "Stage",
-      "weight": 3.75,
-      "inputType": "stage"
-    },
-    {
-      "id": 22,
-      "domain": "9 Alumni",
-      "group": "9 Alumni",
-      "label": "Alumni outcomes tracked",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
-    },
-    {
-      "id": 23,
-      "domain": "9 Alumni",
-      "group": "9 Alumni",
-      "label": "Alumni participation recorded",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
-    },
-    {
-      "id": 24,
-      "domain": "10 Improvement",
-      "group": "10 Improvement",
-      "label": "Prior review actions completed",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
-    },
-    {
-      "id": 25,
-      "domain": "10 Improvement",
-      "group": "10 Improvement",
-      "label": "Impact reassessed",
-      "rule": "Stage",
-      "weight": 2.5,
-      "inputType": "stage"
+    "9": {
+     "weight": 3.75
     }
-  ]
+   },
+   "affiliated": {
+    "7": {
+     "weight": 2.5
+    },
+    "8": {
+     "weight": 5.0
+    },
+    "9": {
+     "weight": 5.0
+    }
+   }
+  }
+ }
 }

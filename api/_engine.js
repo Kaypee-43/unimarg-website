@@ -31,6 +31,16 @@ function earnedFor(item, value) {
     const share = Math.min(v / item.divisor, 1); // cap at full
     return { earned: share * w, answered: true };
   }
+  if (item.inputType === 'count2') { // numerator/denominator counts -> capped share
+    const rawN = value && value.n, rawD = value && value.d;
+    if (rawN === null || rawN === undefined || rawN === '' ||
+        rawD === null || rawD === undefined || rawD === '') return null; // incomplete -> unanswered
+    const n = Number(rawN), d = Number(rawD);
+    if (!isFinite(n) || !isFinite(d) || n < 0) return { invalid: true };
+    if (d <= 0) return { invalid: true }; // zero/neg base -> review
+    const share = Math.min(n / d, 1);
+    return { earned: share * w, answered: true };
+  }
   if (item.inputType === 'ratio') { // SFR: students per faculty
     const v = Number(value);
     if (!isFinite(v) || v <= 0) return { invalid: true }; // zero/neg denominator -> review
@@ -40,11 +50,30 @@ function earnedFor(item, value) {
   return { invalid: true };
 }
 
+// Return a profile with institution-type variant overrides applied to item fields.
+// Overrides may set any numeric field (weight, target, cutoff, divisor). Unknown/invalid
+// variant value falls back to the profile's declared default, then to the base profile.
+function applyVariant(profile, value) {
+  const v = profile.variant;
+  if (!v || !v.overrides) return profile;
+  const key = (value && v.overrides[value]) ? value : (v.overrides[v.default] ? v.default : null);
+  if (!key) return profile;
+  const ov = v.overrides[key];
+  const items = profile.items.map(it => {
+    const o = ov[it.id] || ov[String(it.id)];
+    return o ? Object.assign({}, it, o) : it;
+  });
+  return Object.assign({}, profile, { items, activeVariant: key });
+}
+
 // Compute a framework result from a rule profile and an answers map {id: value}.
-function compute(profile, answers) {
+// Pass variantValue to select an institution-type variant when the profile declares one.
+function compute(profile, answers, variantValue) {
+  profile = applyVariant(profile, variantValue);
   answers = answers || {};
   const domains = {};
   let earned = 0, answeredWeight = 0, applicableWeight = 0;
+  let quantEarned = 0, quantAnswered = 0; // measurable-outcome items only (percent/count2/ratio)
   const invalids = [];
   for (const it of profile.items) {
     applicableWeight += it.weight;
@@ -56,6 +85,7 @@ function compute(profile, answers) {
     if (r.invalid) { invalids.push(it.id); continue; }
     earned += r.earned; answeredWeight += r.earned != null ? it.weight : 0;
     domains[g].earned += r.earned; domains[g].answeredWeight += it.weight;
+    if (it.inputType !== 'stage') { quantEarned += r.earned; quantAnswered += it.weight; }
   }
   const round = (x, n = 4) => Math.round(x * 10 ** n) / 10 ** n;
   const coverage = applicableWeight ? (100 * answeredWeight) / applicableWeight : 0;
@@ -79,6 +109,20 @@ function compute(profile, answers) {
   let showNumber = release === 'limited' || release === 'full';
   if (release === 'insufficient' || release === 'observations') { showNumber = false; }
   if (missingDomain) { classification = null; }
+
+  // Outcomes floor: documentation alone must not imply strong performance.
+  // When enough measurable-outcome items are answered but their readiness is weak,
+  // hold the headline band at Moderate and suppress the number. Guards against a
+  // documentation-heavy profile earning Good/Strong on process maturity alone.
+  const quantShare = answeredWeight ? quantAnswered / answeredWeight : 0;
+  const outcomesReadiness = quantAnswered ? round(100 * quantEarned / quantAnswered, 1) : null;
+  const MOD = BANDS.find(b => b.key === 'moderate'); // 55..<70
+  let outcomesCapped = false;
+  if (outcomesReadiness != null && quantShare >= 0.15 && outcomesReadiness < 55 &&
+      classification && classification.min >= 70) {
+    classification = MOD; outcomesCapped = true; showNumber = false;
+  }
+
   // if bounds straddle a boundary, do not show a firm band (show range instead)
   const firmBand = showNumber && classification && !straddle && !missingDomain;
 
@@ -92,10 +136,12 @@ function compute(profile, answers) {
 
   return {
     version: profile.version, framework: profile.framework, category: profile.category,
+    variant: profile.activeVariant || null,
     earned: round(earned), answeredWeight: round(answeredWeight), applicableWeight: round(applicableWeight),
     coverage: round(coverage, 2), index: index == null ? null : round(index, 2),
     low: round(low, 2), high: round(high, 2),
     release, showNumber, firmBand, straddle, missingDomain, invalids,
+    outcomesReadiness, outcomesCapped,
     classification: classification ? classification.label : null,
     classificationKey: classification ? classification.key : null,
     domains: Object.values(domains).map(d => ({ group: d.group, readiness: round(d.answeredWeight ? 100 * d.earned / d.answeredWeight : 0, 1), answered: d.answeredWeight > 0 })),
@@ -104,7 +150,7 @@ function compute(profile, answers) {
   };
 }
 
-module.exports = { compute, earnedFor, bandOf, BANDS };
+module.exports = { compute, applyVariant, earnedFor, bandOf, BANDS };
 
 // Eligibility gate: derive the most restrictive code (0 warning, 1 unresolved, 2 clear).
 // Non-critical blanks are treated as not applicable and do not lower the code.

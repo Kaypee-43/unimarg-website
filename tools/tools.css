@@ -50,6 +50,18 @@
 .rc-num .unit{color:var(--grey);font-size:.9rem}
 .rc-num .unkbtn{font-size:.85rem;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--grey);cursor:pointer}
 .rc-num .unkbtn.on{background:var(--grey);color:#fff;border-color:var(--grey)}
+.rc-pair{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.rc-pair label{display:flex;flex-direction:column;gap:5px;max-width:260px}
+.rc-pair label span{font-size:.82rem;color:var(--grey);line-height:1.3}
+.rc-pair input{width:150px;font-family:var(--sans);font-size:1rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink)}
+.rc-pair input:focus{outline:0;border-color:var(--blue)}
+.rc-pair .unkbtn{font-size:.85rem;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--grey);cursor:pointer}
+.rc-pair .unkbtn.on{background:var(--grey);color:#fff;border-color:var(--grey)}
+.rc-pair .rc-derived{font-size:.95rem;font-weight:600;color:var(--blue-dark);min-width:70px;padding-bottom:10px}
+.rc-pair .unkbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rc-variant{background:var(--tint);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.rc-variant .q-label{font-weight:600}
+.rc-variant .rc-seg{margin-top:10px}
 
 /* nav buttons */
 .rc-actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
@@ -79,6 +91,7 @@
 .rc-dial{--v:0;--c:var(--blue-dark);width:92px;height:92px;border-radius:50%;flex:0 0 auto;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0);display:grid;place-items:center}
 .rc-dial span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.3rem;color:var(--ink)}
 .rc-dial small{font-size:.6rem;color:var(--grey);font-weight:500}
+.rc-dial.held span{font-size:.72rem;line-height:1.1;padding:4px;text-align:center;color:var(--grey)}
 .rc-cov{font-size:.86rem;color:var(--grey)}
 .rc-bars{margin:12px 0}
 .rc-bar{margin:8px 0}

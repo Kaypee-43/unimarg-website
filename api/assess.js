@@ -41,7 +41,8 @@ function present(slug, res, gate) {
     if (idx == null) return 'Requires expert evaluation';
     if (idx < 55) return 'High improvement potential';
     if (idx < 75) return 'Moderate improvement potential';
-    return 'Limited improvement potential';
+    if (idx < 85) return 'Well positioned; focused refinement in a few areas';
+    return 'Strong self-declared readiness; independent verification recommended';
   };
   const pretty = (s) => String(s).replace(/^\d+\s*/, '');
   const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered }));
@@ -51,6 +52,7 @@ function present(slug, res, gate) {
     domains: prettyDomains, priorities: res.priorities.map(pretty), strengths: res.strengths.map(pretty),
     gateCode: gate.code, gateWarnings: gate.warnings, gateUnresolved: gate.unresolved,
     advisoryEligibility: !!gate.advisoryEligibility,
+    outcomesCapped: !!res.outcomesCapped, outcomesReadiness: res.outcomesReadiness,
     showNumber: false, band: null, index: null, status: '', potential: '',
   };
   if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; return out; }
@@ -59,6 +61,13 @@ function present(slug, res, gate) {
   if (res.release === 'insufficient') { out.status = 'insufficient'; out.potential = 'Requires expert evaluation'; return out; }
   if (res.release === 'observations' || res.straddle || res.missingDomain) {
     out.status = 'observations'; out.potential = potentialOf(res.index, res.release); return out;
+  }
+  // Outcomes floor: show the held band without the number.
+  if (res.outcomesCapped) {
+    out.status = 'scored'; out.showNumber = false; out.band = res.classification;
+    out.index = null; out.limitedCoverage = res.release === 'limited';
+    out.potential = 'Measurable outcomes are weak relative to documented processes; headline held pending verification';
+    return out;
   }
   // limited or full coverage, firm band allowed
   out.status = 'scored'; out.showNumber = true; out.band = res.classification;
@@ -97,12 +106,12 @@ module.exports = async function handler(req, res) {
   if (c.contactConsent !== true) { res.status(400).json({ ok: false, error: 'Please agree to be contacted to view your results.' }); return; }
 
   // Compute every selected framework server-side.
-  const answers = d.answers || {}, gateAnswers = d.gates || {};
+  const answers = d.answers || {}, gateAnswers = d.gates || {}, variants = d.variants || {};
   const results = [];
   for (const slug of selected) {
     const rule = loadRule(slug);
     if (!rule) { res.status(400).json({ ok: false, error: 'Unknown assessment: ' + esc(slug) }); return; }
-    const score = compute(rule, answers[slug] || {});
+    const score = compute(rule, answers[slug] || {}, variants[slug]);
     const gate = computeGate(gates().routes[slug], gateAnswers[slug] || {});
     results.push(present(slug, score, gate));
   }
