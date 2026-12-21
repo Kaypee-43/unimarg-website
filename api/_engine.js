@@ -150,7 +150,26 @@ function compute(profile, answers, variantValue) {
   };
 }
 
-module.exports = { compute, applyVariant, earnedFor, bandOf, BANDS };
+// Visitor-facing domain names. Strips the leading sort number, then maps terse
+// internal labels to clear descriptions for the dashboard and PDF. Does not disclose
+// any criterion-level detail; these are broad area names only.
+const DOMAIN_NAMES = {
+  'Mission': 'Vision and Mission', 'Governance': 'Governance and Management',
+  'Outcomes': 'Programme Outcomes', 'Curriculum': 'Curriculum and Delivery',
+  'Teaching': 'Teaching and Learning', 'Assessment': 'Assessment and Evaluation',
+  'Students': 'Student Progression', 'Faculty': 'Faculty Strength and Quality',
+  'Contributions': 'Faculty Research and Contributions', 'Connections': 'Industry and International Linkages',
+  'Engagement': 'Industry and Community Engagement', 'Facilities': 'Facilities and Resources',
+  'Infrastructure': 'Infrastructure and Resources', 'Finance': 'Financial Management',
+  'Sustainability': 'Financial Sustainability', 'Alumni': 'Alumni Engagement',
+  'Improvement': 'Continuous Improvement', 'Research': 'Research and Professional Practice',
+};
+function prettyDomain(name) {
+  const bare = String(name).replace(/^\d+\s*/, '').replace(/&/g, 'and').trim();
+  return DOMAIN_NAMES[bare] || bare;
+}
+
+module.exports = { compute, applyVariant, earnedFor, bandOf, BANDS, prettyDomain };
 
 // Eligibility gate: derive the most restrictive code (0 warning, 1 unresolved, 2 clear).
 // Non-critical blanks are treated as not applicable and do not lower the code.

@@ -59,6 +59,11 @@
 .rc-pair .unkbtn.on{background:var(--grey);color:#fff;border-color:var(--grey)}
 .rc-pair .rc-derived{font-size:.95rem;font-weight:600;color:var(--blue-dark);min-width:70px;padding-bottom:10px}
 .rc-pair .unkbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rc-ready{background:var(--tint);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+.rc-ready h3{margin:0 0 8px;font-size:1.05rem;color:var(--ink)}
+.rc-ready .rc-list{margin:0 0 10px;padding-left:18px}
+.rc-ready .rc-list li{margin:4px 0;color:var(--body);font-size:.95rem}
+.rc-ready-note{margin:0;color:var(--grey);font-size:.9rem;line-height:1.5}
 .rc-variant{background:var(--tint);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px}
 .rc-variant .q-label{font-weight:600}
 .rc-variant .rc-seg{margin-top:10px}

@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { compute } = require('./_engine.js');
+const { compute, prettyDomain } = require('./_engine.js');
 
 const RULES_DIR = path.join(__dirname, '_rules');
 const RULE_CACHE = {};
@@ -21,7 +21,7 @@ async function readBody(req) {
   let raw = ''; for await (const c of req) raw += c;
   try { return JSON.parse(raw || '{}'); } catch (e) { return {}; }
 }
-const pretty = (s) => String(s).replace(/^\d+\s*/, '');
+const pretty = prettyDomain;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Method not allowed' }); return; }

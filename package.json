@@ -4,6 +4,7 @@
   "description": "UniMarg marketing website. Static HTML/CSS/JS with Vercel serverless functions in /api for gated document downloads.",
   "dependencies": {
     "@vercel/blob": "^2.9.0",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
   }
 }

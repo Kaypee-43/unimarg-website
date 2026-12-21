@@ -53,11 +53,23 @@
   }
 
   // ---------- SELECT ----------
+  function keepReady(){
+    return '<div class="rc-ready"><h3>What to keep ready</h3>'+
+      '<ul class="rc-list">'+
+      '<li>Admissions figures: sanctioned intake and students admitted, for your most recent completed academic year.</li>'+
+      '<li>Faculty figures: total faculty, faculty with a PhD, and the student-faculty ratio.</li>'+
+      '<li>Student outcomes: on-time completion and placement, higher-study or self-employment counts, for your most recently graduated batch.</li>'+
+      '<li>Accreditation status: graduated batches, current recognition and approvals.</li>'+
+      '</ul>'+
+      '<p class="rc-ready-note">Reporting periods: use your most recent completed <b>academic year</b> for admissions and faculty, your most recently <b>graduated batch</b> for completion and placement, and your latest audited <b>financial year</b> for any spend figure. Each question also says which period it wants. Enter whole figures, not percentages, where we ask for counts.</p></div>';
+  }
   async function renderSelect(){
     var host = el('div');
     if (mode === 'combined') {
       host.innerHTML = stepsBar(0) + '<div class="rc-panel"><h2>Build your combined check</h2>'+
         '<p class="rc-sub">Choose each framework and the exact route that applies. Each is assessed and reported independently; there is no combined score.</p><div id="combo"></div>'+
+        '<p class="rc-meta" id="comboest">Select frameworks to see the estimated time.</p>'+
+        keepReady()+
         '<div class="rc-err" id="selerr"></div><div class="rc-actions"><a class="btn btn-ghost" href="/tools/">Back</a><button class="btn btn-blue" id="selnext">Continue</button></div></div>';
     } else {
       var f = FW[mode]; if(!f){ location.href='/tools/'; return; }
@@ -65,6 +77,7 @@
         '<p class="rc-sub">Select the '+f.routeLabel.toLowerCase()+' that applies to your institution.</p>'+
         '<div class="rc-cards" id="routes"></div>'+
         '<div class="rc-notice">You can view your personalised results and download a one-page PDF after entering your contact details. No account or login is needed. This takes about 7 to 10 minutes with your figures ready.</div>'+
+        keepReady()+
         '<div class="rc-err" id="selerr"></div><div class="rc-actions"><a class="btn btn-ghost" href="/tools/">Back</a><button class="btn btn-blue" id="selnext">Start assessment</button></div></div>';
     }
     app.innerHTML=''; app.appendChild(host);
@@ -78,8 +91,12 @@
           f.routes.map(function(r){return '<option value="'+r.slug+'">'+esc(r.cat)+'</option>';}).join('')+'</select>';
         combo.appendChild(wrap);
         var cb=wrap.querySelector('input'),sel=wrap.querySelector('select');
-        cb.addEventListener('change',function(){ sel.style.display=cb.checked?'block':'none'; picks[k]=cb.checked; });
+        cb.addEventListener('change',function(){ sel.style.display=cb.checked?'block':'none'; picks[k]=cb.checked; updEst(); });
       });
+      var estEl=host.querySelector('#comboest');
+      function updEst(){ var n=Object.keys(picks).filter(function(k){return picks[k];}).length;
+        estEl.textContent = n? (n+' framework'+(n>1?'s':'')+' selected \u2022 about '+(n*7)+' to '+(n*10)+' minutes \u2022 assessed one at a time')
+          : 'Select frameworks to see the estimated time.'; }
       host.querySelector('#selnext').addEventListener('click',function(){
         var chosen=[]; combo.querySelectorAll('input[data-fw]').forEach(function(cb){ if(cb.checked){
           var k=cb.getAttribute('data-fw'); var slug=combo.querySelector('select[data-route="'+k+'"]').value;
@@ -114,6 +131,8 @@
   function nextSeg(){ if(state.seg===0){state.seg=1;} else {state.seg=0; state.idx++;} renderSegment(); }
   function prevSeg(){ if(state.seg===1){state.seg=0;} else { if(state.idx===0) return renderSelect(); state.idx--; state.seg=1; } renderSegment(); }
 
+  var DOMNAMES={'Mission':'Vision and Mission','Governance':'Governance and Management','Outcomes':'Programme Outcomes','Curriculum':'Curriculum and Delivery','Teaching':'Teaching and Learning','Assessment':'Assessment and Evaluation','Students':'Student Progression','Faculty':'Faculty Strength and Quality','Contributions':'Faculty Research and Contributions','Connections':'Industry and International Linkages','Engagement':'Industry and Community Engagement','Facilities':'Facilities and Resources','Infrastructure':'Infrastructure and Resources','Finance':'Financial Management','Sustainability':'Financial Sustainability','Alumni':'Alumni Engagement','Improvement':'Continuous Improvement','Research':'Research and Professional Practice'};
+  function prettyDom(s){ var b=String(s).replace(/^\d+\s*/,'').replace(/&/g,'and').trim(); return DOMNAMES[b]||b; }
   function isAnswered(v){ if(v==null||v==='') return false;
     if(typeof v==='object') return v.n!=null&&v.n!==''&&v.d!=null&&v.d!==''; return true; }
   function progressPct(){ var tot=0,ans=0; state.selected.forEach(function(s){ var m=state.manifests[s.slug];
@@ -179,7 +198,7 @@
     function upd(){ state.dirty=true; host.querySelector('#ppct').textContent=progressPct()+'%'; host.querySelector('#pbar').style.width=progressPct()+'%'; updDomains(); }
     m.items.forEach(function(it){
       if (it.domain!==lastGroup){ lastGroup=it.domain;
-        var h=el('div','rc-domhdr'); h.innerHTML='<span>'+esc(String(it.domain).replace(/^\d+\s*/,''))+'</span><span class="rc-domcount"></span>';
+        var h=el('div','rc-domhdr'); h.innerHTML='<span>'+esc(prettyDom(it.domain))+'</span><span class="rc-domcount"></span>';
         qlist.appendChild(h); domCountEls[it.domain]=h.querySelector('.rc-domcount'); }
       var w=el('div','rc-q'); var cur=ans[it.id];
       var hdr='<span class="q-label">'+esc(it.label)+'</span><div class="q-hint">'+esc(it.hint)+'</div>';

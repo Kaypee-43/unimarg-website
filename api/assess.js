@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { compute, computeGate } = require('./_engine.js');
+const { compute, computeGate, prettyDomain } = require('./_engine.js');
 const { sign } = require('./_gate.js');
 
 const FUNCTION_ENDPOINT = 'https://zpbfztddhneymyvdnyav.supabase.co/functions/v1/bd-capture-lead';
@@ -44,7 +44,7 @@ function present(slug, res, gate) {
     if (idx < 85) return 'Well positioned; focused refinement in a few areas';
     return 'Strong self-declared readiness; independent verification recommended';
   };
-  const pretty = (s) => String(s).replace(/^\d+\s*/, '');
+  const pretty = prettyDomain;
   const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered }));
   const out = {
     framework: res.framework, category: res.category, slug,
@@ -164,20 +164,28 @@ module.exports = async function handler(req, res) {
     }
   } else {
     try {
-      const { put } = require('@vercel/blob');
+      const { put, list, del } = require('@vercel/blob');
       await put('test-leads/' + rid + '.json',
         JSON.stringify({ env: process.env.VERCEL_ENV || 'local', rid, when: new Date().toISOString(),
           name, designation, institution, email, mobile, city, state, interest, message }, null, 2),
         { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+      // Retention: preview test records expire after 7 days. Opportunistically purge
+      // older ones on each write so the isolated store self-limits (technically enforced).
+      const cutoff = Date.now() - 7 * 24 * 3600 * 1000;
+      const { blobs } = await list({ prefix: 'test-leads/' });
+      const stale = (blobs || []).filter(b => new Date(b.uploadedAt).getTime() < cutoff).map(b => b.url);
+      if (stale.length) await del(stale);
     } catch (e) { /* isolated store best-effort; never touch production */ }
   }
 
   const now = Math.floor(Date.now() / 1000);
-  const payload = { rid, date: dateStr, institution, city, state,
+  const payload = { rid, date: dateStr, institution, city, state, ver: 'Option B 0.1',
     frameworks: results.map(r => ({ fw: r.framework, cat: r.category, status: r.status,
       band: r.band, index: r.showNumber ? r.index : null, coverage: r.coverage,
       potential: r.potential, priorities: r.priorities, strengths: r.strengths,
-      warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility })),
+      warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility,
+      capped: !!r.outcomesCapped,
+      domains: (r.domains || []).filter(d => d.answered).slice(0, 6).map(d => ({ group: d.group, readiness: d.readiness, answered: d.answered })) })),
     iat: now, exp: now + RESULT_TTL };
   const token = sign(payload, secret);
   res.setHeader('Set-Cookie', `um_result=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${RESULT_TTL}`);

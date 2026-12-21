@@ -3,15 +3,22 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
+const { PDFDocument, StandardFonts, PDFString, PDFName, rgb } = require('pdf-lib');
+const QRCode = require('qrcode');
 const { read, readCookie } = require('./_gate.js');
 
 const BLUE = rgb(0.094, 0.624, 0.855);   // #189FDA
 const BLUED = rgb(0.059, 0.494, 0.698);  // #0F7EB2
 const GOLD = rgb(0.949, 0.757, 0.055);   // #F2C10E
-const INK = rgb(0.11, 0.13, 0.16);
-const MUT = rgb(0.42, 0.46, 0.52);
-const LINE = rgb(0.85, 0.88, 0.91);
+const INK = rgb(0.086, 0.188, 0.243);    // #16303E
+const BODY = rgb(0.27, 0.32, 0.36);
+const MUT = rgb(0.43, 0.44, 0.46);
+const LINE = rgb(0.89, 0.918, 0.933);
+const TINT = rgb(0.941, 0.973, 0.988);   // #F0F8FC
+const GREEN = rgb(0.13, 0.55, 0.33);
+const REDC = rgb(0.80, 0.33, 0.16);
+
+const CTA_URL = 'https://unimarg.in/contact.html?topic=accreditation-regulatory-approvals';
 
 function wrap(text, font, size, maxW) {
   const words = String(text).split(/\s+/); const lines = []; let cur = '';
@@ -22,81 +29,209 @@ function wrap(text, font, size, maxW) {
   }
   if (cur) lines.push(cur); return lines;
 }
+function edition(fw) {
+  if (/^NAAC/i.test(fw)) return 'NAAC revised framework';
+  if (/^NBA/i.test(fw)) return 'NBA 2026 Edition';
+  if (/^NIRF/i.test(fw)) return 'NIRF 2025';
+  return '';
+}
+const bandColor = (b) => b === 'Strong' ? GREEN : b === 'Good' ? BLUED
+  : b === 'Moderate' ? GOLD : REDC;
 
 async function renderPdf(p) {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]);
-  const H = 841.89, Wd = 595.28, M = 42;
+  const H = 841.89, Wd = 595.28, M = 42, CW = Wd - 2 * M;
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  let y = H - M;
   const text = (s, x, yy, sz, f = font, col = INK) => page.drawText(String(s), { x, y: yy, size: sz, font: f, color: col });
+  const rightText = (s, xr, yy, sz, f = font, col = INK) => text(s, xr - f.widthOfTextAtSize(String(s), sz), yy, sz, f, col);
+  // clickable link annotation over a rectangle
+  const link = (x, yy, w, h, url) => {
+    const a = doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, yy, x + w, yy + h],
+      Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(url) } });
+    const ref = doc.context.register(a);
+    let ann = page.node.Annots();
+    if (!ann) { ann = doc.context.obj([]); page.node.set(PDFName.of('Annots'), ann); }
+    ann.push(ref);
+  };
+  // progress-arc donut gauge
+  const gauge = (cx, cy, r, pct, col, label, sub) => {
+    const seg = 60, th = 7;
+    const pt = (deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+    for (let i = 0; i < seg; i++) {
+      const a0 = 90 - (360 * i / seg), a1 = 90 - (360 * (i + 1) / seg);
+      const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+      page.drawLine({ start: { x: x0, y: y0 }, end: { x: x1, y: y1 }, thickness: th, color: LINE });
+    }
+    const filled = Math.round(seg * Math.max(0, Math.min(1, pct / 100)));
+    for (let i = 0; i < filled; i++) {
+      const a0 = 90 - (360 * i / seg), a1 = 90 - (360 * (i + 1) / seg);
+      const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+      page.drawLine({ start: { x: x0, y: y0 }, end: { x: x1, y: y1 }, thickness: th, color: col });
+    }
+    const lf = label.length > 4 ? bold : bold, ls = label.length > 4 ? 13 : 20;
+    text(label, cx - lf.widthOfTextAtSize(label, ls) / 2, cy - ls / 2 + 2, ls, lf, INK);
+    if (sub) text(sub, cx - font.widthOfTextAtSize(sub, 7) / 2, cy - ls / 2 - 9, 7, font, MUT);
+  };
 
-  // Header
+  let y = H - M;
+  // ---- Header ----
   try {
     const logo = await doc.embedPng(fs.readFileSync(path.join(__dirname, '..', 'logo.png')));
-    const lw = 130, lh = (logo.height / logo.width) * lw;
-    page.drawImage(logo, { x: M, y: y - lh + 4, width: lw, height: lh });
+    const lw = 128, lh = (logo.height / logo.width) * lw;
+    page.drawImage(logo, { x: M, y: y - lh + 6, width: lw, height: lh });
   } catch (e) { text('UNIMARG', M, y - 14, 20, bold, BLUED); }
-  const title = 'Institutional Readiness Snapshot';
-  text(title, Wd - M - bold.widthOfTextAtSize(title, 13), y - 10, 13, bold, INK);
-  text('Independent advisory indication', Wd - M - font.widthOfTextAtSize('Independent advisory indication', 8.5), y - 24, 8.5, font, MUT);
-  y -= 46;
-  page.drawRectangle({ x: M, y, width: Wd - 2 * M, height: 2.2, color: BLUE }); y -= 20;
+  rightText('Institutional Readiness Snapshot', Wd - M, y - 9, 13, bold, INK);
+  rightText('Independent advisory indication', Wd - M, y - 23, 8.5, font, MUT);
+  y -= 44;
+  page.drawRectangle({ x: M, y, width: CW, height: 2.4, color: BLUE }); y -= 22;
 
-  // Institution block
-  text(p.institution || 'Institution', M, y, 17, bold, INK); y -= 17;
-  const meta = [p.city, p.state].filter(Boolean).join(', ');
-  if (meta) { text(meta, M, y, 9.5, font, MUT); }
-  const metaR = 'Ref ' + p.rid + '  |  ' + p.date + '  |  Methodology ' + (p.ver || 'Option B 0.1');
-  text(metaR, Wd - M - font.widthOfTextAtSize(metaR, 8.5), y, 8.5, font, MUT); y -= 22;
+  // ---- Institution profile ----
+  const nameAvail = CW - 200;
+  let nm = p.institution || 'Institution', nmSz = 18;
+  while (nmSz > 12 && bold.widthOfTextAtSize(nm, nmSz) > nameAvail) nmSz -= 0.5;
+  if (bold.widthOfTextAtSize(nm, nmSz) > nameAvail) {
+    while (nm.length > 4 && bold.widthOfTextAtSize(nm + '\u2026', nmSz) > nameAvail) nm = nm.slice(0, -1);
+    nm += '\u2026';
+  }
+  text(nm, M, y, nmSz, bold, INK);
+  const place = [p.city, p.state].filter(Boolean).join(', ');
+  if (place) text(place, M, y - 15, 9.5, font, MUT);
+  const ed = [...new Set((p.frameworks || []).map(f => edition(f.fw)).filter(Boolean))].join(' . ');
+  rightText('Report ' + p.rid, Wd - M, y, 9, bold, BLUED);
+  rightText('Assessment date: ' + p.date, Wd - M, y - 12, 8.3, font, MUT);
+  rightText('Methodology: UniMarg ' + (p.ver || 'Option B 0.1'), Wd - M, y - 23, 8.3, font, MUT);
+  if (ed) rightText('Reference editions: ' + ed, Wd - M, y - 34, 8.3, font, MUT);
+  y -= 40;
+  page.drawRectangle({ x: M, y, width: CW, height: 1, color: LINE }); y -= 18;
 
-  const bandColor = (b) => b === 'Strong' ? rgb(0.13,0.55,0.33) : b === 'Good' ? BLUED
-    : b === 'Moderate' ? GOLD : rgb(0.80,0.33,0.16);
+  const fws = p.frameworks || [];
+  const combined = fws.length > 1;
 
-  for (const f of (p.frameworks || [])) {
-    const cardH = 96; 
-    page.drawRectangle({ x: M, y: y - cardH, width: Wd - 2*M, height: cardH, borderColor: LINE, borderWidth: 1, color: rgb(0.985,0.99,0.995) });
-    let cy = y - 16; const cx = M + 14;
-    text((f.fw + ' . ' + f.cat), cx, cy, 11.5, bold, BLUED);
-    // status chip on right
-    let chip, chipCol;
-    if (f.status === 'scored') { chip = f.band + (f.index != null ? '  ' + f.index + '/100' : ''); chipCol = bandColor(f.band); }
-    else if (f.status === 'warning') { chip = 'Critical eligibility warning'; chipCol = rgb(0.80,0.20,0.20); }
-    else if (f.status === 'review') { chip = 'Eligibility review pending'; chipCol = GOLD; }
-    else if (f.status === 'insufficient') { chip = 'Insufficient information'; chipCol = MUT; }
-    else { chip = 'Observations only'; chipCol = BLUED; }
-    const cw = bold.widthOfTextAtSize(chip, 11);
-    text(chip, Wd - M - 14 - cw, cy, 11, bold, chipCol);
-    cy -= 17;
-    text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + '   |   ' + (f.potential || ''), cx, cy, 9, font, INK);
-    if (f.advisory) { const t='Eligibility unverified (advisory)'; text(t, Wd - M - 14 - font.widthOfTextAtSize(t,8), cy, 8, font, MUT); }
-    cy -= 15;
-    const areas = (f.priorities && f.priorities.length) ? f.priorities.join('  .  ') : 'Not enough data to prioritise';
-    const al = wrap('Priority areas: ' + areas, font, 8.8, Wd - 2*M - 28);
-    for (const l of al.slice(0,2)) { text(l, cx, cy, 8.8, font, INK); cy -= 12; }
-    if (f.warnings && f.warnings.length) {
-      const wl = wrap('Note: ' + f.warnings.slice(0,2).join('; '), font, 8, Wd - 2*M - 28);
-      for (const l of wl.slice(0,2)) { text(l, cx, cy, 8, font, rgb(0.72,0.28,0.16)); cy -= 11; }
+  const chipOf = (f) => f.status === 'scored' ? { t: f.band + (f.index != null ? '  ' + f.index + '/100' : ''), c: bandColor(f.band) }
+    : f.status === 'warning' ? { t: 'Critical eligibility warning', c: REDC }
+    : f.status === 'review' ? { t: 'Eligibility review pending', c: GOLD }
+    : f.status === 'insufficient' ? { t: 'Insufficient information', c: MUT }
+    : { t: 'Observations only', c: BLUED };
+  const gaugeLabel = (f) => f.status === 'scored'
+    ? (f.index != null ? { l: String(f.index), s: 'of 100', pct: f.index } : { l: f.band, s: 'held', pct: 50 })
+    : f.status === 'warning' ? { l: 'Check', s: 'eligibility', pct: 0 }
+    : f.status === 'review' ? { l: 'Review', s: 'pending', pct: 0 }
+    : f.status === 'insufficient' ? { l: 'More', s: 'data', pct: 0 }
+    : { l: 'Obs.', s: 'only', pct: 0 };
+
+  if (!combined) {
+    const f = fws[0] || {};
+    // Hero: gauge + summary
+    const gx = M + 52, gy = y - 54;
+    gauge(gx, gy, 46, gaugeLabel(f).pct, f.status === 'scored' ? bandColor(f.band) : MUT, gaugeLabel(f).l, gaugeLabel(f).s);
+    const tx = M + 118;
+    text(f.fw + ' . ' + f.cat, tx, y - 10, 13, bold, BLUED);
+    const chip = chipOf(f);
+    page.drawRectangle({ x: tx, y: y - 32, width: bold.widthOfTextAtSize(chip.t, 10) + 16, height: 17, color: chip.c });
+    text(chip.t, tx + 8, y - 28, 10, bold, rgb(1, 1, 1));
+    text('Assessment coverage: ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : ''), tx, y - 48, 9, font, BODY);
+    for (const [i, l] of wrap('Indicative outlook: ' + (f.potential || ''), font, 9, CW - 118).slice(0, 2).entries()) text(l, tx, y - 62 - i * 11, 9, font, BODY);
+    if (f.advisory) text('Regulatory eligibility: unverified (advisory pilot)', tx, y - 86, 8, font, MUT);
+    y = gy - 60;
+
+    // Performance indicators
+    text('Broad performance indicators', M, y, 10.5, bold, INK); y -= 16;
+    const doms = (f.domains || []).filter(d => d.answered).slice(0, 6);
+    if (doms.length) {
+      const bw = CW - 185;
+      for (const d of doms) {
+        text(d.group, M, y - 2, 8.6, font, BODY);
+        page.drawRectangle({ x: M + 150, y: y - 3, width: bw, height: 7, color: LINE });
+        page.drawRectangle({ x: M + 150, y: y - 3, width: bw * Math.max(0, Math.min(100, d.readiness)) / 100, height: 7, color: BLUE });
+        rightText(Math.round(d.readiness) + '%', Wd - M, y - 2, 8.6, bold, BLUED);
+        y -= 15;
+      }
+    } else { text('Not enough information to show area indicators.', M, y, 8.6, font, MUT); y -= 15; }
+    y -= 4;
+    // Strengths + priorities, two columns
+    const colW = (CW - 16) / 2, cL = M, cR = M + colW + 16;
+    const top = y;
+    text('Key strengths', cL, y, 10, bold, GREEN); let yl = y - 14;
+    const st = (f.strengths || []).slice(0, 2);
+    if (st.length) for (const s of st) { text('. ' + s, cL, yl, 9, font, BODY); yl -= 13; }
+    else { text('. Reported areas are broadly even', cL, yl, 9, font, MUT); yl -= 13; }
+    text('Priority improvement areas', cR, top, 10, bold, REDC); let yr = top - 14;
+    const pr = (f.priorities || []).slice(0, 3);
+    if (pr.length) for (const s of pr) { text('. ' + s, cR, yr, 9, font, BODY); yr -= 13; }
+    else { text('. Add more figures to prioritise', cR, yr, 9, font, MUT); yr -= 13; }
+    y = Math.min(yl, yr) - 6;
+    if (f.capped) { for (const l of wrap('Note: documentation is strong but measurable outcomes are weak by comparison, so the headline is held pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
+    // Fill space with a contextual explanation for non-scored outcomes.
+    if (f.status !== 'scored') {
+      const whatMap = {
+        warning: 'One or more eligibility pre-conditions appear unmet on the information given. A headline readiness band is not shown until eligibility is confirmed. The points below are the conditions a specialist should verify first.',
+        review: 'Eligibility could not be confirmed from the information provided, so no headline band is shown. A specialist review will establish whether the institution qualifies before a readiness view is meaningful.',
+        insufficient: 'Not enough information was provided for a reliable indication. Completing the remaining figures, or an assisted session, will produce a fuller readiness view.',
+        observations: 'Coverage is below the level needed for a headline band, so this is a preliminary view. Completing more figures will produce a scored result.',
+      };
+      y -= 6;
+      page.drawRectangle({ x: M, y: y - 56, width: CW, height: 56, color: TINT, borderColor: LINE, borderWidth: 1 });
+      text('What this means', M + 14, y - 16, 10, bold, INK);
+      let wy = y - 30;
+      for (const l of wrap(whatMap[f.status] || '', font, 8.6, CW - 28).slice(0, 3)) { text(l, M + 14, wy, 8.6, font, BODY); wy -= 11; }
+      y -= 64;
+      if (f.warnings && f.warnings.length) {
+        text('To verify:', M, y, 9, bold, REDC); let wy2 = y - 13;
+        for (const w of f.warnings.slice(0, 3)) { for (const l of wrap('. ' + w, font, 8.6, CW).slice(0, 2)) { text(l, M, wy2, 8.6, font, BODY); wy2 -= 11; } }
+        y = wy2 - 4;
+      }
     }
-    y -= cardH + 12;
+  } else {
+    // Combined: compact independent cards
+    text('Three independent assessments, no combined score', M, y, 10, bold, INK); y -= 18;
+    for (const f of fws.slice(0, 4)) {
+      const ch = 70;
+      page.drawRectangle({ x: M, y: y - ch, width: CW, height: ch, color: TINT, borderColor: LINE, borderWidth: 1 });
+      const gx = M + 44, gy = y - ch / 2;
+      gauge(gx, gy, 26, gaugeLabel(f).pct, f.status === 'scored' ? bandColor(f.band) : MUT, gaugeLabel(f).l, '');
+      const tx = M + 90;
+      text(f.fw + ' . ' + f.cat, tx, y - 18, 11, bold, BLUED);
+      const chip = chipOf(f);
+      rightText(chip.t, Wd - M - 12, y - 18, 10, bold, chip.c);
+      text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : '') + '   .   ' + (f.potential || ''), tx, y - 34, 8.3, font, BODY);
+      const pr = (f.priorities || []).slice(0, 3).join('   .   ') || 'Not enough data to prioritise';
+      for (const [i, l] of wrap('Priority areas: ' + pr, font, 8, CW - 90 - 14).slice(0, 2).entries()) text(l, tx, y - 48 - i * 11, 8, font, MUT);
+      y -= ch + 10;
+    }
   }
 
-  // Disclaimer
-  y = Math.max(y, 150);
-  const disc = 'This preliminary assessment is an independent advisory tool developed by UniMarg using selected indicators and self-declared institutional information. It does not constitute an official accreditation decision, regulatory certification, ranking prediction or guarantee of accreditation. Final decisions remain with the respective authorised bodies (NAAC, NBA, NIRF).';
-  for (const l of wrap(disc, font, 8, Wd - 2*M)) { text(l, M, y, 8, font, MUT); y -= 11; }
-  y -= 8;
-  page.drawRectangle({ x: M, y, width: Wd - 2*M, height: 1, color: LINE }); y -= 16;
+  // ---- CTA band with button + QR ----
+  let fy = 196;
+  page.drawRectangle({ x: M, y: fy - 2, width: CW, height: 92, color: TINT, borderColor: LINE, borderWidth: 1 });
+  text('Ready for the full picture?', M + 16, fy + 72, 12, bold, INK);
+  for (const [i, l] of wrap('A UniMarg As-Is Study gives criterion-wise analysis, documentary verification and a customised improvement roadmap, built from a full review of your institution.', font, 8.6, CW - 170).entries())
+    text(l, M + 16, fy + 56 - i * 11, 8.6, font, BODY);
+  // button
+  const btnW = 168, btnH = 26, btnX = M + 16, btnY = fy + 12;
+  page.drawRectangle({ x: btnX, y: btnY, width: btnW, height: btnH, color: BLUED });
+  text('Book a consultation', btnX + (btnW - bold.widthOfTextAtSize('Book a consultation', 10)) / 2, btnY + 8, 10, bold, rgb(1, 1, 1));
+  link(btnX, btnY, btnW, btnH, CTA_URL);
+  // QR
+  try {
+    const qr = await QRCode.toBuffer(CTA_URL, { margin: 1, width: 240, color: { dark: '#16303E', light: '#F0F8FC' } });
+    const png = await doc.embedPng(qr);
+    const qs = 72, qx = Wd - M - 16 - qs, qy = fy + 8;
+    page.drawImage(png, { x: qx, y: qy, width: qs, height: qs });
+    text('Scan to book', qx + (qs - font.widthOfTextAtSize('Scan to book', 7)) / 2, qy - 9, 7, font, MUT);
+    link(qx, qy, qs, qs, CTA_URL);
+  } catch (e) { /* QR optional */ }
 
-  // CTA + contact
-  text('Ready for the full picture?', M, y, 11, bold, INK); y -= 14;
-  for (const l of wrap('A UniMarg As-Is Study gives criterion-wise analysis, documentary verification, benchmarking and a customised improvement roadmap.', font, 8.8, Wd - 2*M)) { text(l, M, y, 8.8, font, INK); y -= 11; }
-  y -= 4;
-  text('Request a detailed As-Is Study: https://unimarg.in/contact.html?topic=accreditation-regulatory-approvals', M, y, 8.6, bold, BLUED); y -= 13;
-  text('UniMarg, 812 Ganesh Glory, Jagatpur Road, off S.G. Highway, Ahmedabad 382470  |  info@unimarg.in  |  079 3582 1805', M, y, 7.6, font, MUT);
+  // ---- Disclaimer + contact ----
+  let dy = 150;
+  const disc = 'This preliminary assessment is an independent advisory tool developed by UniMarg using selected indicators and self-declared institutional information. It is not affiliated with or endorsed by NAAC, NBA, NIRF, UGC, AICTE or the Ministry of Education. It does not constitute an official accreditation decision, regulatory certification, ranking prediction or guarantee of accreditation. Final decisions rest with the respective authorised bodies.';
+  for (const l of wrap(disc, font, 7.6, CW)) { text(l, M, dy, 7.6, font, MUT); dy -= 10; }
+  dy -= 6; page.drawRectangle({ x: M, y: dy, width: CW, height: 1, color: LINE }); dy -= 14;
+  text('UniMarg, 812 Ganesh Glory, Jagatpur Road, off S.G. Highway, Ahmedabad 382470', M, dy, 7.6, font, MUT);
+  rightText('info@unimarg.in   .   079 3582 1805   .   unimarg.in', Wd - M, dy, 7.6, font, MUT);
 
-  return doc.save();
+  return doc.save({ useObjectStreams: false });
 }
 
 module.exports = async function handler(req, res) {
