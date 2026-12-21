@@ -220,6 +220,22 @@
           "uiType": "yesno",
           "unit": "",
           "critical": true
+        },
+        {
+          "id": "g_admissions",
+          "label": "Admissions at least 60% of sanctioned intake (current year, or average of current and two preceding years)",
+          "uiType": "number",
+          "unit": "%",
+          "critical": true,
+          "help": "Share of sanctioned intake actually admitted."
+        },
+        {
+          "id": "g_placement",
+          "label": "Placement, higher studies and entrepreneurship together at least 60% (average of three preceding years)",
+          "uiType": "number",
+          "unit": "%",
+          "critical": true,
+          "help": "Graduates placed, in higher study or entrepreneurship, as a share of those eligible."
         }
       ]
     },
