@@ -150,7 +150,7 @@ async function renderPdf(p, opts) {
     if (f.advisory) text('Regulatory eligibility: unverified (advisory pilot)', tx, y - 86, 8, font, MUT);
     y = gy - 60;
     if (f.versionNote) {
-      for (const l of wrap('Eligibility: manual verification required. ' + f.versionNote, font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; }
+      for (const l of wrap('Eligibility: ' + f.versionNote, font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; }
       y -= 4;
     }
 
@@ -218,11 +218,6 @@ async function renderPdf(p, opts) {
         }
         y -= 13;
       }
-      // When unanswered measurable items drive the cap, state the conservative lower bound.
-      if (f.capped && f.quantLow != null && f.quantReadiness != null && f.quantLow < f.quantReadiness - 0.5) {
-        text('Conservative quantitative lower bound ' + Math.round(f.quantLow) + '% (unanswered measurable items counted as zero).', M, y, 7.6, font, MUT);
-        y -= 11;
-      }
     }
     // Short personalised executive observation. The box is measured against the remaining
     // space above the CTA band: it takes only as many lines as fit, never overlapping.
@@ -271,7 +266,7 @@ async function renderPdf(p, opts) {
       return '';
     };
     const withheldReason = (f) => {
-      if (f.status === 'uncertain') return 'Numerical score withheld: measurable preparedness not yet confirmed against the 55% threshold.';
+      if (f.status === 'uncertain') return 'Numerical score withheld: available quantitative information is insufficient to confirm a higher classification.';
       if (f.status === 'range') return 'Numerical score withheld: the indicative range crosses a classification boundary.';
       if (f.status === 'scored' && f.index == null) return 'Numerical score withheld: held at Moderate while documented processes lead measurable performance.';
       if (f.status === 'observations' || f.status === 'insufficient' || f.status === 'review' || f.status === 'warning') return 'Numerical score withheld: eligibility or coverage not yet sufficient for a headline band.';

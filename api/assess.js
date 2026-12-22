@@ -63,6 +63,9 @@ function present(slug, res, gate) {
   };
   const obs = (s) => { out.observation = s; };
   const R = (v) => v == null ? null : Math.round(v); // display rounding, consistent with the bars
+  // Public wording for uncertain quantitative performance. The proprietary thresholds that
+  // drive the decision are retained internally and never shown.
+  const UNCERTAIN_OBS = 'Process and documentation readiness appear strong. However, the available quantitative information is insufficient to confirm a higher readiness classification.';
   if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; obs('Eligibility pre-conditions appear unmet; confirm these before a readiness view is meaningful.'); return out; }
   if (gate.code === 1) { out.status = 'review'; out.potential = potentialOf(res.index, res.release); obs('Eligibility could not be confirmed from the information given; a specialist review is the next step.'); return out; }
   // gate clear
@@ -75,28 +78,23 @@ function present(slug, res, gate) {
   if (res.quantInsufficient) {
     out.status = 'uncertain'; out.showNumber = false; out.band = null; out.index = null;
     out.potential = 'Classification Pending Further Information';
-    obs('Process and documentation readiness are strong. Quantitative preparedness could not be determined because the measurable information provided covers only ' + (res.quantCoverage != null ? res.quantCoverage + '%' : 'a small part') + ' of the applicable quantitative indicators. Additional figures on admissions, faculty and outcomes are required to determine a classification.');
+    obs(UNCERTAIN_OBS);
     return out;
   }
   // Documented processes ahead of weak measurable performance: classification held at Moderate.
+  // The internal thresholds and bounds are not surfaced in the public observation.
   if (res.outcomesCapped) {
     out.status = 'scored'; out.showNumber = false; out.band = res.classification;
     out.index = null; out.limitedCoverage = res.release === 'limited';
     out.potential = 'Moderate Readiness';
-    if (res.quantLow != null && res.quantReadiness != null && res.quantLow < res.quantReadiness - 0.5) {
-      // Selective withholding: answered-only quant looks higher, but the conservative lower
-      // bound (unanswered measurable items charged as zero) is what holds the classification.
-      obs('Held at Moderate Readiness. Quantitative information provided reads ' + R(res.quantReadiness) + '%, but with the measurable indicators not provided counted as zero, conservative preparedness is as low as ' + R(res.quantLow) + '%, below the 55% threshold.');
-    } else {
-      obs('Held at Moderate Readiness: quantitative preparedness ' + (res.quantReadiness != null ? R(res.quantReadiness) + '%' : 'is low') + ' trails process and evidence preparedness ' + (res.processReadiness != null ? R(res.processReadiness) + '%' : 'markedly') + ', pending independent verification.');
-    }
+    obs('Held at Moderate Readiness: documented processes are ahead of the measurable performance supported by the information provided, pending independent verification.');
     return out;
   }
-  // Measurable preparedness range crosses the 55% threshold: neither confirmed nor ruled out.
+  // Measurable preparedness neither confirms nor rules out a higher classification.
   if (res.quantPending) {
     out.status = 'uncertain'; out.showNumber = false; out.band = null; out.index = null;
     out.potential = 'Classification Pending Further Information';
-    obs('Process and evidence readiness are strong; quantitative preparedness spans ' + (res.quantLow != null ? R(res.quantLow) + '%' : 'a lower bound') + ' to ' + (res.quantHigh != null ? R(res.quantHigh) + '%' : 'an upper bound') + ', crossing the 55% threshold, so a higher classification is not yet confirmed.');
+    obs(UNCERTAIN_OBS);
     return out;
   }
   // The indicative range crosses a classification boundary.

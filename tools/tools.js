@@ -408,7 +408,7 @@
     var warn = (r.gateWarnings&&r.gateWarnings.length) ? '<div class="rc-warnbox"><b>Critical eligibility note:</b> '+r.gateWarnings.map(esc).join('; ')+'</div>' : '';
     var review = (r.status==='review'&&r.gateUnresolved&&r.gateUnresolved.length) ? '<div class="rc-warnbox"><b>Manual review required:</b> eligibility could not be confirmed from the information given. A specialist should verify: '+r.gateUnresolved.map(esc).join('; ')+'.</div>' : '';
     var adv = r.advisoryEligibility ? '<div class="rc-note">Regulatory eligibility: unverified (advisory pilot).</div>' : '';
-    var verNote = r.versionNote ? '<div class="rc-note rc-needinfo"><b>Eligibility: manual verification required.</b> '+esc(r.versionNote)+'</div>' : '';
+    var verNote = r.versionNote ? '<div class="rc-note rc-needinfo">Eligibility: '+esc(r.versionNote)+'</div>' : '';
     var bars = (r.status==='scored'||r.status==='observations'||r.status==='review'||r.status==='range'||r.status==='uncertain') && r.domains && r.domains.length ?
       '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered&&d.judged!==false;}).slice(0,6).map(function(d){
         return '<div class="rc-bar"><div class="bl"><span>'+esc(d.group)+'</span><span>'+Math.round(d.readiness)+'%</span></div><div class="bt"><i style="width:'+d.readiness+'%"></i></div></div>';}).join('')+'</div>' : '';
