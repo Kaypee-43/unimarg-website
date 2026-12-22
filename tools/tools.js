@@ -227,17 +227,31 @@
         unk.addEventListener('click',function(){ delete ans[it.id]; ins.forEach(function(x){x.value='';}); der.textContent=''; unk.classList.add('on'); upd(); });
       } else if (it.inputType==='placement'){
         var po=(cur&&typeof cur==='object')?cur:{};
+        var yrs=[['y1','Most recent completed year (CAYm1)'],['y2','Year before (CAYm2)'],['y3','Earliest of the three (CAYm3)']];
         var pf=[['x',it.xLabel||'Students placed'],['y',it.yLabel||'Progressing to higher education'],['z',it.zLabel||'Turned entrepreneur'],['n',it.nLabel||'Admitted in first year']];
-        w.innerHTML=hdr+'<div class="rc-pair rc-pair4">'+
-          pf.map(function(f){return '<label><span>'+esc(f[1])+'</span><input type="number" inputmode="numeric" min="0" step="1" data-k="'+f[0]+'" value="'+(po[f[0]]!=null&&po[f[0]]!==''?esc(po[f[0]]):'')+'"></label>';}).join('')+
-          '<button type="button" class="unkbtn'+(cur==null?'':'')+'">Information unavailable</button><div class="rc-derived" aria-live="polite"></div></div>';
-        var pins=w.querySelectorAll('input'),punk=w.querySelector('.unkbtn'),pder=w.querySelector('.rc-derived');
-        function psync(){ var o={}; pins.forEach(function(x){ var v=x.value; if(v!=='') o[x.getAttribute('data-k')]=Number(v); });
-          if(o.x==null&&o.y==null&&o.z==null&&o.n==null){ delete ans[it.id]; pder.textContent=''; }
-          else { ans[it.id]=o; pder.textContent=(o.x!=null&&o.y!=null&&o.z!=null&&o.n!=null&&o.n>0)?('Placement index = '+Math.round(Math.min((o.x+o.y+1.2*o.z)/o.n,1)*1000)/10+'%'):''; }
+        w.innerHTML=hdr+'<div class="rc-place3">'+
+          yrs.map(function(yr){ var yo=(po[yr[0]]&&typeof po[yr[0]]==='object')?po[yr[0]]:{};
+            return '<fieldset class="rc-yr"><legend>'+esc(yr[1])+'</legend><div class="rc-pair rc-pair4">'+
+              pf.map(function(f){return '<label><span>'+esc(f[1])+'</span><input type="number" inputmode="numeric" min="0" step="1" data-yr="'+yr[0]+'" data-k="'+f[0]+'" value="'+(yo[f[0]]!=null&&yo[f[0]]!==''?esc(yo[f[0]]):'')+'"></label>';}).join('')+
+              '</div><div class="rc-derived" data-idx="'+yr[0]+'" aria-live="polite"></div></fieldset>'; }).join('')+
+          '<button type="button" class="unkbtn'+(cur==null?'':'')+'">Information unavailable for this indicator</button>'+
+          '<div class="rc-note">All three years are required for the official placement calculation. A year left blank counts as information unavailable, and the indicator is then treated as unanswered rather than computed from fewer years.</div>'+
+          '<div class="rc-derived rc-place-avg" aria-live="polite"></div></div>';
+        var pins=w.querySelectorAll('input'),punk=w.querySelector('.unkbtn'),pavg=w.querySelector('.rc-place-avg');
+        function yrIndex(o){ if(o.x==null||o.y==null||o.z==null||o.n==null) return null; if(o.n<=0) return {bad:'base must be above zero'}; if(o.x+o.y+o.z>o.n) return {bad:'placed, higher study and entrepreneurs cannot exceed admitted'}; return Math.min((o.x+o.y+1.2*o.z)/o.n,1); }
+        function psync(){ var by={y1:{},y2:{},y3:{}};
+          pins.forEach(function(x){ var v=x.value; if(v!=='') by[x.getAttribute('data-yr')][x.getAttribute('data-k')]=Number(v); });
+          var any=false, complete=0, sum=0;
+          yrs.forEach(function(yr){ var o=by[yr[0]]; var der=w.querySelector('.rc-derived[data-idx="'+yr[0]+'"]');
+            if(o.x!=null||o.y!=null||o.z!=null||o.n!=null) any=true;
+            var ix=yrIndex(o);
+            if(ix==null){ der.textContent=''; } else if(ix&&ix.bad){ der.textContent='Check entries: '+ix.bad; } else { der.textContent='Year index = '+Math.round(ix*1000)/10+'%'; complete++; sum+=ix; } });
+          if(!any){ delete ans[it.id]; pavg.textContent=''; }
+          else { ans[it.id]={y1:by.y1,y2:by.y2,y3:by.y3}; pavg.textContent=(complete===3)?('Three-year average placement = '+Math.round(sum/3*1000)/10+'%'):('Enter all three years to compute the official average ('+complete+' of 3 complete).'); }
           punk.classList.remove('on'); upd(); }
         pins.forEach(function(x){ x.addEventListener('input',psync); });
-        punk.addEventListener('click',function(){ delete ans[it.id]; pins.forEach(function(x){x.value='';}); pder.textContent=''; punk.classList.add('on'); upd(); });
+        punk.addEventListener('click',function(){ delete ans[it.id]; pins.forEach(function(x){x.value='';}); w.querySelectorAll('.rc-derived').forEach(function(d){d.textContent='';}); punk.classList.add('on'); upd(); });
+        psync();
       } else {
         var unit=it.inputType==='percent'?'%':(it.inputType==='ratio'?':1':'');
         w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Information unavailable</button></div>';
@@ -380,7 +394,7 @@
     else if (r.status==='observations'){ badge='Observations only'; bcls='b-obs'; }
     else if (r.status==='range'){ badge='Indicative Readiness Range'; bcls='b-obs';
       var rb=(r.rangeBands&&r.rangeBands.length)?r.rangeBands.join(' to '):'two classifications';
-      dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(Math.round(r.low))+'\u2013'+esc(Math.round(r.high))+'</span></div>'+
+      dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(Math.round(r.low))+' to '+esc(Math.round(r.high))+'</span></div>'+
         '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">On the information provided, the indicative readiness range spans '+esc(rb)+'. A single classification is not stated while the range crosses a boundary.</div></div></div>'; }
     else if (r.status==='uncertain'){ badge='Additional Information Required'; bcls='b-obs';
       dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>Pending</span></div>'+
@@ -407,7 +421,7 @@
     var needsInfo = (showAreas&&r.needsInfo&&r.needsInfo.length)?'<div class="rc-note rc-needinfo"><b>Areas requiring further information:</b> '+r.needsInfo.map(esc).join(', ')+'. These were answered only in part, so their readiness is not yet assessed.</div>':'';
     var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so this is a preliminary view rather than a classification. Complete more fields for a classified result.</div>':'';
     var insuffNote = r.status==='insufficient'?'<div class="rc-note">Not enough information was provided for a reliable indication (coverage below 60%).</div>':'';
-    var uncNote = r.status==='uncertain'?'<div class="rc-warnbox"><b>Additional information required:</b> your documentation and process readiness are strong, but quantitative preparedness could not be determined from the measurable information provided. This is an uncertainty, not a weakness.</div>':'';
+    var uncNote = r.status==='uncertain'?'<div class="rc-warnbox"><b>Additional information required:</b> your documentation and process readiness are strong, but the measurable information provided does not yet confirm a higher classification. This is an uncertainty, not a weakness.</div>':'';
     var hasReadingDash=(r.status==='scored'||r.status==='range'||r.status==='uncertain');
     var prepRows=[];
     if(hasReadingDash){

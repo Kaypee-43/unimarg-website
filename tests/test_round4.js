@@ -7,7 +7,8 @@ const near = (a, b) => a != null && Math.abs(a - b) < 0.02;
 
 // --- placement earnedFor ---
 const pItem = { inputType: 'placement', weight: 10 };
-ok('placement full (X+Y+1.2Z)/N capped', near(earnedFor(pItem, { x: 80, y: 10, z: 10, n: 80 }).earned, 10), earnedFor(pItem, { x: 80, y: 10, z: 10, n: 80 }));
+ok('placement full (X+Y+1.2Z)/N capped', near(earnedFor(pItem, { x: 60, y: 10, z: 10, n: 80 }).earned, 10), earnedFor(pItem, { x: 60, y: 10, z: 10, n: 80 }));
+ok('placement impossible total (x+y+z>n) -> invalid', earnedFor(pItem, { x: 80, y: 10, z: 10, n: 80 }).invalid === true, earnedFor(pItem, { x: 80, y: 10, z: 10, n: 80 }));
 ok('placement partial 0.72 share', near(earnedFor(pItem, { x: 72, y: 0, z: 0, n: 100 }).earned, 7.2), earnedFor(pItem, { x: 72, y: 0, z: 0, n: 100 }));
 ok('placement entrepreneur weight 1.2', near(earnedFor(pItem, { x: 0, y: 0, z: 50, n: 100 }).earned, 6.0), earnedFor(pItem, { x: 0, y: 0, z: 50, n: 100 }));
 ok('placement incomplete -> null', earnedFor(pItem, { x: 50, y: 10, z: 10 }) === null, earnedFor(pItem, { x: 50, y: 10, z: 10 }));

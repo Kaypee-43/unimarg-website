@@ -58,10 +58,11 @@ function present(slug, res, gate) {
     quantReadiness: res.quantReadiness, processReadiness: res.processReadiness, quantCoverage: res.quantCoverage,
     quantLow: res.quantLow, quantHigh: res.quantHigh,
     low: res.low, high: res.high,
-    outcomesCapped: !!res.outcomesCapped, quantInsufficient: !!res.quantInsufficient, outcomesReadiness: res.outcomesReadiness,
+    outcomesCapped: !!res.outcomesCapped, quantInsufficient: !!res.quantInsufficient, quantPending: !!res.quantPending, outcomesReadiness: res.outcomesReadiness,
     showNumber: false, band: null, index: null, status: '', potential: '', observation: '',
   };
   const obs = (s) => { out.observation = s; };
+  const R = (v) => v == null ? null : Math.round(v); // display rounding, consistent with the bars
   if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; obs('Eligibility pre-conditions appear unmet; confirm these before a readiness view is meaningful.'); return out; }
   if (gate.code === 1) { out.status = 'review'; out.potential = potentialOf(res.index, res.release); obs('Eligibility could not be confirmed from the information given; a specialist review is the next step.'); return out; }
   // gate clear
@@ -85,10 +86,17 @@ function present(slug, res, gate) {
     if (res.quantLow != null && res.quantReadiness != null && res.quantLow < res.quantReadiness - 0.5) {
       // Selective withholding: answered-only quant looks higher, but the conservative lower
       // bound (unanswered measurable items charged as zero) is what holds the classification.
-      obs('Classification held at Moderate Readiness. The quantitative information provided reads ' + res.quantReadiness + '%, but allowing for the measurable indicators not provided, conservative quantitative preparedness is as low as ' + res.quantLow + '%, below the 55% threshold.');
+      obs('Held at Moderate Readiness. Quantitative information provided reads ' + R(res.quantReadiness) + '%, but with the measurable indicators not provided counted as zero, conservative preparedness is as low as ' + R(res.quantLow) + '%, below the 55% threshold.');
     } else {
-      obs('Documented processes are ahead of measurable performance: quantitative preparedness ' + (res.quantReadiness != null ? res.quantReadiness + '%' : 'is low') + ' against process and evidence preparedness of ' + (res.processReadiness != null ? res.processReadiness + '%' : 'a higher level') + '. The classification is held at Moderate Readiness pending independent verification.');
+      obs('Held at Moderate Readiness: quantitative preparedness ' + (res.quantReadiness != null ? R(res.quantReadiness) + '%' : 'is low') + ' trails process and evidence preparedness ' + (res.processReadiness != null ? R(res.processReadiness) + '%' : 'markedly') + ', pending independent verification.');
     }
+    return out;
+  }
+  // Measurable preparedness range crosses the 55% threshold: neither confirmed nor ruled out.
+  if (res.quantPending) {
+    out.status = 'uncertain'; out.showNumber = false; out.band = null; out.index = null;
+    out.potential = 'Classification Pending Further Information';
+    obs('Process and evidence readiness are strong; quantitative preparedness spans ' + (res.quantLow != null ? R(res.quantLow) + '%' : 'a lower bound') + ' to ' + (res.quantHigh != null ? R(res.quantHigh) + '%' : 'an upper bound') + ', crossing the 55% threshold, so a higher classification is not yet confirmed.');
     return out;
   }
   // The indicative range crosses a classification boundary.
@@ -103,10 +111,22 @@ function present(slug, res, gate) {
   out.status = 'scored'; out.showNumber = true; out.band = res.classification;
   out.index = res.index; out.limitedCoverage = res.release === 'limited';
   out.potential = potentialOf(res.index, res.release);
-  obs((topStrength ? topStrength + ' is your strongest area' : 'Your reported areas are broadly even') +
-      (topPriority ? ', and ' + topPriority + ' is the clearest area to strengthen.'
-        : (out.needsInfo.length ? ', and no area shows a demonstrated shortfall on the information provided.'
-          : '; no clear improvement area stands out from the information provided.')));
+  // Tie-aware wording. Readiness is rounded to one decimal, consistent with the bars.
+  const judgedStrengths = prettyDomains.filter(d => d.judged && d.readiness != null && d.readiness >= 70);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const maxR = judgedStrengths.length ? Math.max(...judgedStrengths.map(d => r1(d.readiness))) : null;
+  const topTied = judgedStrengths.filter(d => r1(d.readiness) === maxR).map(d => d.group);
+  const allPerfect = res.noImprovement && judgedStrengths.length > 0 && judgedStrengths.every(d => r1(d.readiness) >= 100);
+  if (allPerfect) {
+    obs('Your institution demonstrates consistently strong self-declared preparedness across all assessed parameters. Independent verification is recommended.');
+  } else {
+    const strengthClause = topTied.length >= 2 ? ('Your strongest areas, closely matched, are ' + topTied.slice(0, 3).join(', '))
+      : (topStrength ? topStrength + ' is your strongest area' : 'Your reported areas are broadly even');
+    const priClause = topPriority ? ', and ' + topPriority + ' is the clearest area to strengthen.'
+      : (out.needsInfo.length ? ', and no area shows a demonstrated shortfall on the information provided.'
+        : '; no clear improvement area stands out from the information provided.');
+    obs(strengthClause + priClause);
+  }
   return out;
 }
 
@@ -231,7 +251,7 @@ function reportPayload(meta, results) {
       potential: r.potential, priorities: r.priorities, strengths: r.strengths,
       warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility,
       versionNote: r.versionNote || null,
-      capped: !!r.outcomesCapped, quantInsufficient: !!r.quantInsufficient,
+      capped: !!r.outcomesCapped, quantInsufficient: !!r.quantInsufficient, quantPending: !!r.quantPending,
       low: r.low, high: r.high, rangeBands: r.rangeBands || null,
       quantReadiness: r.quantReadiness, processReadiness: r.processReadiness, quantCoverage: r.quantCoverage,
       quantLow: r.quantLow, quantHigh: r.quantHigh,

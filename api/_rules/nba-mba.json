@@ -117,7 +117,7 @@
    "rule": "Placement",
    "weight": 3.333333333333333,
    "inputType": "placement",
-   "xLabel": "Students placed in employment (most recent completed batch)",
+   "xLabel": "Students placed in employment",
    "yLabel": "Students progressing to higher education",
    "zLabel": "Students turned entrepreneur (management-related)",
    "nLabel": "Students admitted in the first year of that batch"

@@ -41,14 +41,31 @@ function earnedFor(item, value) {
     const share = Math.min(n / d, 1);
     return { earned: share * w, answered: true };
   }
-  if (item.inputType === 'placement') { // NBA SAR 5.4.1: (X + Y + 1.2Z)/N, admitted-first-year base
-    const g = (k) => value && value[k];
-    if ([g('x'), g('y'), g('z'), g('n')].some(v => v === null || v === undefined || v === '')) return null; // incomplete -> unanswered
-    const x = Number(g('x')), y = Number(g('y')), z = Number(g('z')), n = Number(g('n'));
-    if (![x, y, z, n].every(isFinite) || x < 0 || y < 0 || z < 0) return { invalid: true };
-    if (n <= 0) return { invalid: true }; // zero/neg base -> review
-    const share = Math.min((x + y + 1.2 * z) / n, 1); // entrepreneurs weighted 1.2 per SAR
-    return { earned: share * w, answered: true };
+  if (item.inputType === 'placement') { // NBA SAR 5.4.1: per-year (X+Y+1.2Z)/N for CAYm1..m3, averaged
+    // Three-year form { y1:{x,y,z,n}, y2, y3 } or [ {..},{..},{..} ]; legacy single-year {x,y,z,n} still accepted.
+    let years = null;
+    if (Array.isArray(value)) years = value;
+    else if (value && (value.y1 || value.y2 || value.y3)) years = [value.y1, value.y2, value.y3];
+    else if (value && (value.x != null || value.y != null || value.z != null || value.n != null)) years = [value]; // legacy
+    if (!years) return null;
+    const complete = (yr) => yr && ['x', 'y', 'z', 'n'].every(k => yr[k] !== null && yr[k] !== undefined && yr[k] !== '');
+    const threeYear = years.length >= 3;
+    const use = threeYear ? years.slice(0, 3) : years;
+    // Official three-year calculation requires all three years; do not substitute fewer.
+    if (threeYear && !use.every(complete)) return null; // any year unavailable -> unanswered
+    if (!threeYear && !use.some(complete)) return null;
+    const idx = [];
+    for (const yr of use) {
+      if (!complete(yr)) continue;
+      const x = Number(yr.x), y = Number(yr.y), z = Number(yr.z), n = Number(yr.n);
+      if (![x, y, z, n].every(isFinite) || x < 0 || y < 0 || z < 0) return { invalid: true };
+      if (n <= 0) return { invalid: true }; // zero/neg base -> review
+      if (x + y + z > n) return { invalid: true }; // impossible total (more outcomes than admitted)
+      idx.push(Math.min((x + y + 1.2 * z) / n, 1)); // entrepreneurs weighted 1.2 per SAR; annual index capped at 1
+    }
+    if (!idx.length) return null;
+    const avg = idx.reduce((a, b) => a + b, 0) / idx.length; // SAR: average placement = (P1+P2+P3)/3
+    return { earned: avg * w, answered: true };
   }
   if (item.inputType === 'ratio') { // SFR: students per faculty
     const v = Number(value);
@@ -144,23 +161,32 @@ function compute(profile, answers, variantValue) {
   // point estimate but cannot raise the conservative lower bound, which still charges the
   // withheld weight as zero.
   const quantLow = quantLowRaw == null ? null : round(quantLowRaw, 1);
-  const quantHigh = quantApplicable ? round(100 * (quantEarned + (quantApplicable - quantAnswered)) / quantApplicable, 1) : null;
+  const quantHighRaw = quantApplicable ? (100 * (quantEarned + (quantApplicable - quantAnswered)) / quantApplicable) : null;
+  const quantHigh = quantHighRaw == null ? null : round(quantHighRaw, 1);
   const OUTCOMES_WEAK = 55;      // provisional UniMarg pilot threshold (documented)
   const QUANT_COV_MIN = 80;      // measurable coverage required to confirm a Good/Strong headline
   const MOD = BANDS.find(b => b.key === 'moderate'); // 55..<70
 
   // Guardrails apply only to a would-be Good/Strong headline (min >= 70): they can only
   // hold or suppress it, never raise a lower band. Missing measurable data is treated as
-  // uncertainty, never as confirmed poor performance.
-  let outcomesCapped = false, quantInsufficient = false;
+  // uncertainty, never as confirmed poor performance. Both the conservative lower bound
+  // (unanswered measurable items charged as zero) and the upper bound (charged as full)
+  // are tested against the 55% threshold.
+  let outcomesCapped = false, quantInsufficient = false, quantPending = false;
   if (classification && classification.min >= 70 && quantApplicable > 0) {
     if (quantCoverageRaw != null && quantCoverageRaw < QUANT_COV_MIN) {
       quantInsufficient = true; showNumber = false; // not enough measurable data to confirm
-    } else if (quantLowRaw != null && quantLowRaw < OUTCOMES_WEAK) {
-      // The CONSERVATIVE measurable preparedness is below the weak threshold, or its range
-      // crosses 55% (quantLow < 55 <= quantHigh). A higher classification is not supported,
-      // and withholding weak measurable items cannot buy one. Hold at Moderate.
+    } else if (quantHighRaw != null && quantHighRaw < OUTCOMES_WEAK) {
+      // Even crediting every unanswered measurable item in full, preparedness stays below
+      // the weak threshold: the range lies entirely under 55%. Hold at Moderate.
       classification = MOD; outcomesCapped = true; showNumber = false;
+    } else if (quantLowRaw != null && quantLowRaw >= OUTCOMES_WEAK) {
+      // Even charging every unanswered measurable item as zero, preparedness is at or above
+      // the threshold: the higher classification is supported. Permit it (other safeguards still apply).
+    } else {
+      // The range crosses 55% (quantLow < 55 <= quantHigh). The information provided neither
+      // confirms nor rules out the higher classification; withholding weak items cannot buy one.
+      quantPending = true; showNumber = false;
     }
   }
   const outcomesReadiness = quantReadiness; // back-compat alias
@@ -198,7 +224,7 @@ function compute(profile, answers, variantValue) {
     coverage: round(coverage, 2), index: index == null ? null : round(index, 2),
     low: round(low, 2), high: round(high, 2),
     release, showNumber, firmBand, straddle, missingDomain, invalids,
-    outcomesReadiness, outcomesCapped, quantInsufficient,
+    outcomesReadiness, outcomesCapped, quantInsufficient, quantPending,
     quantReadiness, processReadiness, quantCoverage, quantLow, quantHigh,
     classification: classification ? classification.label : null,
     classificationKey: classification ? classification.key : null,

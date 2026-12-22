@@ -7,7 +7,7 @@ const { compute, computeGate } = require('../api/_engine.js');
 const { present, reportPayload } = require('../api/assess.js');
 const { renderPdf } = require('../api/report.js');
 const GATES = JSON.parse(fs.readFileSync(path.join(RD, '_gates.json'))).routes;
-const OUT = '/mnt/project-files/readiness-tool/round5/samples/';
+const OUT = '/mnt/project-files/readiness-tool/round6/samples/';
 fs.mkdirSync(OUT, { recursive: true });
 const rule = (slug) => JSON.parse(fs.readFileSync(path.join(RD, slug + '.json')));
 
@@ -28,7 +28,7 @@ function answersFor(r, { stage, quant, skipQuant = false, answerFrac = 1, stageM
     }
     else if (it.inputType === 'percent') { a[it.id] = Math.round(quant * it.divisor * 100) / 100; }
     else if (it.inputType === 'count2') { a[it.id] = { n: Math.round(quant * 100), d: 100 }; }
-    else if (it.inputType === 'placement') { a[it.id] = { x: Math.round(quant * 90), y: 3, z: 2, n: 100 }; }
+    else if (it.inputType === 'placement') { const yr = () => ({ x: Math.round(quant * 90), y: 3, z: 2, n: 100 }); a[it.id] = { y1: yr(), y2: yr(), y3: yr() }; }
     else if (it.inputType === 'ratio') { a[it.id] = quant >= 0.99 ? it.target : Math.round(it.target / Math.max(0.05, quant) * 10) / 10; }
   });
   return a;

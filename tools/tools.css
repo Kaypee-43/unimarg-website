@@ -60,6 +60,11 @@
 .rc-pair .rc-derived{font-size:.95rem;font-weight:600;color:var(--blue-dark);min-width:70px;padding-bottom:10px}
 .rc-pair .unkbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .rc-pair4 label{max-width:220px}
+.rc-place3{display:flex;flex-direction:column;gap:12px}
+.rc-yr{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px 4px;margin:0}
+.rc-yr legend{font-size:.9rem;font-weight:600;color:var(--ink);padding:0 6px}
+.rc-yr .rc-derived{font-size:.9rem;font-weight:600;color:var(--blue-dark);padding:4px 0 8px}
+.rc-place-avg{font-size:.95rem;font-weight:700;color:var(--blue-dark)}
 .rc-prep{margin:10px 0 4px}
 .rc-prep .bl span:first-child{font-weight:600;color:var(--ink)}
 .rc-obsv{background:var(--tint);border-radius:10px;padding:10px 12px;margin-top:8px}

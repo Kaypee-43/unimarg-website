@@ -8,7 +8,7 @@
     "qrcode": "^1.5.4"
   },
   "scripts": {
-    "test": "node tests/test.js && node tests/test_gates.js && node tests/test_variants.js && node tests/test_round4.js && node tests/test_round5.js",
+    "test": "node tests/test.js && node tests/test_gates.js && node tests/test_variants.js && node tests/test_round4.js && node tests/test_round5.js && node tests/test_round6.js && node tests/test_layout.js",
     "samples": "node tests/gen_samples.js"
   }
 }

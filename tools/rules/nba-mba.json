@@ -100,10 +100,10 @@
    "id": 12,
    "domain": "5 Students",
    "subdomain": "5 Students",
-   "label": "How did an admitted batch progress: placement, higher study and entrepreneurship?",
+   "label": "How did your graduating batches progress across three years: placement, higher study and entrepreneurship?",
    "inputType": "placement",
-   "hint": "NBA combines placement, higher study and entrepreneurship as (X + Y + 1.2*Z) / N, where N is students admitted in the first year. Enter each count; entrepreneurs are weighted slightly higher. Do not double-count a student.",
-   "xLabel": "Students placed in employment (most recent completed batch)",
+   "hint": "The NBA SAR computes a placement index for each of three assessment years CAYm1, CAYm2 and CAYm3 as (X + Y + 1.2*Z) / N, where N is the students admitted in the first year of that batch, and averages the three. Enter each count for each year. Entrepreneurs are weighted slightly higher. Do not double-count a student across placement, higher study and entrepreneurship.",
+   "xLabel": "Students placed in employment",
    "yLabel": "Students progressing to higher education",
    "zLabel": "Students turned entrepreneur (management-related)",
    "nLabel": "Students admitted in the first year of that batch"

@@ -38,13 +38,17 @@ function edition(fw) {
 const bandColor = (b) => b === 'Strong' ? GREEN : b === 'Good' ? BLUED
   : b === 'Moderate' ? GOLD : REDC;
 
-async function renderPdf(p) {
+async function renderPdf(p, opts) {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]);
   const H = 841.89, Wd = 595.28, M = 42, CW = Wd - 2 * M;
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const text = (s, x, yy, sz, f = font, col = INK) => page.drawText(String(s), { x, y: yy, size: sz, font: f, color: col });
+  // Layout tracking: during the content phase, record the lowest y any content reaches,
+  // so overlap with the fixed CTA band can be measured and asserted.
+  let trackMin = Infinity, tracking = false;
+  const markBottom = (yb) => { if (tracking) trackMin = Math.min(trackMin, yb); };
+  const text = (s, x, yy, sz, f = font, col = INK) => { if (tracking) trackMin = Math.min(trackMin, yy - sz * 0.25); return page.drawText(String(s), { x, y: yy, size: sz, font: f, color: col }); };
   const rightText = (s, xr, yy, sz, f = font, col = INK) => text(s, xr - f.widthOfTextAtSize(String(s), sz), yy, sz, f, col);
   // clickable link annotation over a rectangle
   const link = (x, yy, w, h, url) => {
@@ -108,8 +112,13 @@ async function renderPdf(p) {
 
   const fws = p.frameworks || [];
   const combined = fws.length > 1;
+  // Fixed lower regions: the CTA band sits at CTA_FY and the disclaimer below it. Content
+  // above must never cross CTA_TOP. FLOOR leaves a small clear gap.
+  const CTA_FY = 190, CTA_H = 92, CTA_TOP = CTA_FY - 2 + CTA_H;
+  const FLOOR = CTA_TOP + 8;
+  tracking = true; // begin measuring content from here
 
-  const rangeStr = (f) => (f.low != null && f.high != null) ? (Math.round(f.low) + '\u2013' + Math.round(f.high)) : '';
+  const rangeStr = (f) => (f.low != null && f.high != null) ? (Math.round(f.low) + ' to ' + Math.round(f.high)) : '';
   const chipOf = (f) => f.status === 'scored' ? { t: f.band + (f.index != null ? '  ' + f.index + '/100' : ''), c: bandColor(f.band) }
     : f.status === 'range' ? { t: 'Indicative range ' + rangeStr(f), c: BLUED }
     : f.status === 'uncertain' ? { t: 'Measurable data needed', c: GOLD }
@@ -156,7 +165,7 @@ async function renderPdf(p) {
         page.drawRectangle({ x: M + 150, y: y - 3, width: bw, height: 7, color: LINE });
         page.drawRectangle({ x: M + 150, y: y - 3, width: bw * Math.max(0, Math.min(100, d.readiness)) / 100, height: 7, color: BLUE });
         rightText(Math.round(d.readiness) + '%', Wd - M, y - 2, 8.6, bold, BLUED);
-        y -= 15;
+        y -= 14;
       }
     } else { text('Not enough fully answered areas to show performance indicators.', M, y, 8.6, font, MUT); y -= 15; }
     y -= 4;
@@ -179,7 +188,9 @@ async function renderPdf(p) {
       for (const l of wrap('Areas requiring further information: ' + ni + '. Answered only in part, so their readiness is not yet assessed.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; }
       y -= 2;
     }
-    if (f.capped) { for (const l of wrap('Classification held at Moderate Readiness: documented processes are ahead of measurable performance, pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
+    // (The capped hold is explained in the executive observation below for scored results,
+    // so the standalone note here is only used when there is no observation block.)
+    if (f.capped && !['scored', 'range', 'uncertain'].includes(f.status)) { for (const l of wrap('Classification held at Moderate Readiness: documented processes are ahead of measurable performance, pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
     // Space is partitioned: results with a readiness reading (scored, range, uncertain)
     // get the preparedness split + observation; eligibility/coverage cases get the
     // explanatory panel below. This keeps the one-page layout clear of the CTA band.
@@ -209,20 +220,26 @@ async function renderPdf(p) {
       }
       // When unanswered measurable items drive the cap, state the conservative lower bound.
       if (f.capped && f.quantLow != null && f.quantReadiness != null && f.quantLow < f.quantReadiness - 0.5) {
-        text('Conservative quantitative lower bound ' + f.quantLow + '% (unanswered measurable items counted as zero).', M, y, 7.6, font, MUT);
+        text('Conservative quantitative lower bound ' + Math.round(f.quantLow) + '% (unanswered measurable items counted as zero).', M, y, 7.6, font, MUT);
         y -= 11;
       }
     }
-    // Short personalised executive observation. The box sizes to its content (up to 3 lines).
+    // Short personalised executive observation. The box is measured against the remaining
+    // space above the CTA band: it takes only as many lines as fit, never overlapping.
     if (hasReading && f.observation) {
       y -= 2;
-      const olines = wrap(f.observation, font, 8.3, CW - 128).slice(0, 3);
-      const boxH = Math.max(26, 10 + olines.length * 11);
-      page.drawRectangle({ x: M, y: y - boxH, width: CW, height: boxH, color: TINT });
+      // Box height = 12 padding + nLines*11. Keep box bottom at least 4px above the CTA band.
+      const roomLines = Math.floor((y - (CTA_TOP + 4) - 12) / 11);
+      const nLines = Math.max(1, Math.min(3, roomLines));
+      const olines = wrap(f.observation, font, 8.3, CW - 128).slice(0, nLines);
+      const boxH = Math.max(24, 12 + olines.length * 11);
+      const boxBottom = y - boxH;
+      page.drawRectangle({ x: M, y: boxBottom, width: CW, height: boxH, color: TINT });
       text('Executive observation', M + 10, y - 13, 8.3, bold, INK);
       let oy = y - 13; const ox = M + 118;
       for (const l of olines) { text(l, ox, oy, 8.3, font, BODY); oy -= 11; }
-      y -= boxH + 6;
+      markBottom(boxBottom);
+      y = boxBottom - 6;
     }
     // Eligibility/coverage cases (no readiness reading) get the explanatory panel.
     if (!hasReading) {
@@ -245,29 +262,51 @@ async function renderPdf(p) {
       }
     }
   } else {
-    // Combined: compact independent cards
+    // Combined: compact independent cards, each with its own methodology disclosure.
+    const disclosureOf = (f) => {
+      const fw = f.fw || '';
+      if (/NAAC/i.test(fw)) return 'NAAC: advisory UniMarg methodology; not a NAAC decision and eligibility not verified by NAAC.';
+      if (/NBA/i.test(fw)) return 'NBA: four common pre-qualifiers only; definitive eligibility requires manual verification of the governing pre-qualifier edition.';
+      if (/NIRF/i.test(fw)) return 'NIRF 2025 methodology; the perception parameter is excluded and weights rescaled to 100.';
+      return '';
+    };
+    const withheldReason = (f) => {
+      if (f.status === 'uncertain') return 'Numerical score withheld: measurable preparedness not yet confirmed against the 55% threshold.';
+      if (f.status === 'range') return 'Numerical score withheld: the indicative range crosses a classification boundary.';
+      if (f.status === 'scored' && f.index == null) return 'Numerical score withheld: held at Moderate while documented processes lead measurable performance.';
+      if (f.status === 'observations' || f.status === 'insufficient' || f.status === 'review' || f.status === 'warning') return 'Numerical score withheld: eligibility or coverage not yet sufficient for a headline band.';
+      return '';
+    };
     text('Three independent assessments, no combined score', M, y, 10, bold, INK); y -= 18;
-    for (const f of fws.slice(0, 4)) {
-      const ch = 70;
+    const list = fws.slice(0, 4);
+    const ch = list.length >= 4 ? 82 : 96;
+    for (const f of list) {
       page.drawRectangle({ x: M, y: y - ch, width: CW, height: ch, color: TINT, borderColor: LINE, borderWidth: 1 });
+      markBottom(y - ch);
       const gx = M + 44, gy = y - ch / 2;
       gauge(gx, gy, 26, gaugeLabel(f).pct, f.status === 'scored' ? bandColor(f.band) : MUT, gaugeLabel(f).l, '');
       const tx = M + 90;
-      text(f.fw + ' . ' + f.cat, tx, y - 18, 11, bold, BLUED);
+      text(f.fw + ' . ' + f.cat, tx, y - 16, 11, bold, BLUED);
       const chip = chipOf(f);
-      rightText(chip.t, Wd - M - 12, y - 18, 10, bold, chip.c);
-      text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : '') + '   .   ' + (f.potential || '') + (f.versionNote ? '   .   Eligibility: manual verification required' : ''), tx, y - 34, 8.3, font, BODY);
+      rightText(chip.t, Wd - M - 12, y - 16, 10, bold, chip.c);
+      text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : '') + '   .   ' + (f.potential || ''), tx, y - 30, 8.3, font, BODY);
       const pr = (f.priorities || []).length ? f.priorities.slice(0, 3).join('   .   ')
         : (f.noImprovement ? 'No verified improvement area identified from the information provided'
           : (f.needsInfo && f.needsInfo.length ? 'Further information required: ' + f.needsInfo.slice(0, 3).join(', ') : 'Not enough information to prioritise'));
-      for (const [i, l] of wrap('Priority areas: ' + pr, font, 8, CW - 90 - 14).slice(0, 2).entries()) text(l, tx, y - 48 - i * 11, 8, font, MUT);
+      text(wrap('Priority areas: ' + pr, font, 8, CW - 90 - 14)[0], tx, y - 43, 8, font, MUT);
+      // Framework disclosure + concise withheld-score reason.
+      const notes = [disclosureOf(f), withheldReason(f)].filter(Boolean).join('  ');
+      let ny = y - 55;
+      for (const l of wrap(notes, font, 7.5, CW - 90 - 14).slice(0, 2)) { text(l, tx, ny, 7.5, font, MUT); ny -= 9.5; }
       y -= ch + 10;
     }
   }
 
   // ---- CTA band with button + QR ----
-  let fy = 196;
-  page.drawRectangle({ x: M, y: fy - 2, width: CW, height: 92, color: TINT, borderColor: LINE, borderWidth: 1 });
+  tracking = false; // content phase ends; fixed regions below are not tracked
+  const layout = { minContentY: trackMin === Infinity ? H : trackMin, ctaTop: CTA_TOP, overflow: (trackMin !== Infinity && trackMin < CTA_TOP) };
+  const fy = CTA_FY;
+  page.drawRectangle({ x: M, y: fy - 2, width: CW, height: CTA_H, color: TINT, borderColor: LINE, borderWidth: 1 });
   text('Take the Next Step Towards Institutional Excellence', M + 16, fy + 72, 12, bold, INK);
   for (const [i, l] of wrap('A UniMarg As-Is Study gives criterion-wise analysis, documentary verification and a customised improvement roadmap, built from a full review of your institution.', font, 8.6, CW - 170).entries())
     text(l, M + 16, fy + 56 - i * 11, 8.6, font, BODY);
@@ -295,7 +334,8 @@ async function renderPdf(p) {
   text('UniMarg, 812 Ganesh Glory, Jagatpur Road, off S.G. Highway, Ahmedabad 382470', M, dy, 7.6, font, MUT);
   rightText('info@unimarg.in   .   079 3582 1805   .   unimarg.in', Wd - M, dy, 7.6, font, MUT);
 
-  return doc.save({ useObjectStreams: false });
+  const bytes = await doc.save({ useObjectStreams: false });
+  return (opts && opts.collect) ? { bytes, layout } : bytes;
 }
 
 module.exports = async function handler(req, res) {

@@ -30,14 +30,14 @@ ok('1b all-info: capped to Moderate, number suppressed', allInfo.outcomesCapped 
 ok('1c withheld: quant coverage exactly 80%', near(withheld.quantCoverage, 80), withheld.quantCoverage);
 ok('1d withheld: answered quant point estimate 60%', near(withheld.quantReadiness, 60), withheld.quantReadiness);
 ok('1e withheld: overall coverage ~96%', near(withheld.coverage, 96), withheld.coverage);
-ok('1f withheld: still capped to Moderate (withholding did NOT raise the band)', withheld.outcomesCapped && withheld.classification === 'Moderate' && withheld.showNumber === false, { c: withheld.classification, cap: withheld.outcomesCapped });
+ok('1f withheld: range crosses 55 -> pending, no confirmed band (withholding did NOT raise the band)', withheld.quantPending === true && withheld.outcomesCapped === false && withheld.showNumber === false && confirmedRank(withheld) === -1, { c: withheld.classification, pend: withheld.quantPending, cap: withheld.outcomesCapped, show: withheld.showNumber });
 ok('1g withholding cannot improve the confirmed classification', confirmedRank(withheld) <= confirmedRank(allInfo), { withheld: confirmedRank(withheld), allInfo: confirmedRank(allInfo) });
 
 // 2. Conservative bounds are computed independently of overall readiness.
 ok('2a all-info quantLow == quantHigh == 48 (full coverage)', near(allInfo.quantLow, 48) && near(allInfo.quantHigh, 48), { low: allInfo.quantLow, high: allInfo.quantHigh });
 ok('2b withheld quantLow 48 (withheld weight charged as zero)', near(withheld.quantLow, 48), withheld.quantLow);
 ok('2c withheld quantHigh 68 (withheld weight charged as full)', near(withheld.quantHigh, 68), withheld.quantHigh);
-ok('2d conservative lower bound below 55 drives the cap in both', allInfo.quantLow < 55 && withheld.quantLow < 55, { a: allInfo.quantLow, w: withheld.quantLow });
+ok('2d lower bound below 55 in both; all-info (upper also <55) caps, withheld (upper >=55) pends', allInfo.quantLow < 55 && withheld.quantLow < 55 && allInfo.outcomesCapped === true && withheld.quantPending === true, { aLow: allInfo.quantLow, aHigh: allInfo.quantHigh, wLow: withheld.quantLow, wHigh: withheld.quantHigh });
 
 // 3. Coverage boundary values: 79.99 insufficient; 80, 80.01, 90, 100 proceed.
 //    Quant performance is high (90%) so, once past the gate, no cap applies.
