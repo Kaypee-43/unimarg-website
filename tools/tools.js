@@ -378,11 +378,11 @@
     else if (r.status==='review'){ badge='Review pending'; bcls='b-review'; }
     else if (r.status==='insufficient'){ badge='Insufficient data'; bcls='b-obs'; }
     else if (r.status==='observations'){ badge='Observations only'; bcls='b-obs'; }
-    else if (r.status==='range'){ badge='Indicative range'; bcls='b-obs';
+    else if (r.status==='range'){ badge='Indicative Readiness Range'; bcls='b-obs';
       var rb=(r.rangeBands&&r.rangeBands.length)?r.rangeBands.join(' to '):'two classifications';
       dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(Math.round(r.low))+'\u2013'+esc(Math.round(r.high))+'</span></div>'+
-        '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">Your indicative range spans '+esc(rb)+'. We do not show a single headline band until the range settles.</div></div></div>'; }
-    else if (r.status==='uncertain'){ badge='Measurable data needed'; bcls='b-obs';
+        '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">On the information provided, the indicative readiness range spans '+esc(rb)+'. A single classification is not stated while the range crosses a boundary.</div></div></div>'; }
+    else if (r.status==='uncertain'){ badge='Additional Information Required'; bcls='b-obs';
       dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>Pending</span></div>'+
         '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">'+esc(r.potential)+'</div></div></div>'; }
     else { badge=r.band; bcls=BANDCLS[r.band]||'b-good';
@@ -390,26 +390,38 @@
         : '<div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(r.band)+'</span></div>';
       dial='<div class="rc-gauge">'+gnum+
         '<div><div class="rc-cov">Coverage '+r.coverage+'%'+(r.limitedCoverage?' (limited)':'')+'</div><div class="rc-note">'+esc(r.potential)+'</div></div></div>'; }
-    var capped = r.outcomesCapped ? '<div class="rc-warnbox"><b>Headline held:</b> your documentation is strong, but the measurable outcomes you reported are weak by comparison. We do not show a headline number on documentation alone. An independent As-Is Study confirms where the real gaps are.</div>' : '';
+    var capped = r.outcomesCapped ? '<div class="rc-warnbox"><b>Moderate Readiness:</b> your documented processes are ahead of the measurable performance you reported, so the classification is held at Moderate Readiness pending independent verification. A score is not shown on documentation alone.</div>' : '';
     var warn = (r.gateWarnings&&r.gateWarnings.length) ? '<div class="rc-warnbox"><b>Critical eligibility note:</b> '+r.gateWarnings.map(esc).join('; ')+'</div>' : '';
     var review = (r.status==='review'&&r.gateUnresolved&&r.gateUnresolved.length) ? '<div class="rc-warnbox"><b>Manual review required:</b> eligibility could not be confirmed from the information given. A specialist should verify: '+r.gateUnresolved.map(esc).join('; ')+'.</div>' : '';
     var adv = r.advisoryEligibility ? '<div class="rc-note">Regulatory eligibility: unverified (advisory pilot).</div>' : '';
+    var verNote = r.versionNote ? '<div class="rc-note rc-needinfo"><b>Eligibility: manual verification required.</b> '+esc(r.versionNote)+'</div>' : '';
     var bars = (r.status==='scored'||r.status==='observations'||r.status==='review'||r.status==='range'||r.status==='uncertain') && r.domains && r.domains.length ?
-      '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered;}).slice(0,6).map(function(d){
+      '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered&&d.judged!==false;}).slice(0,6).map(function(d){
         return '<div class="rc-bar"><div class="bl"><span>'+esc(d.group)+'</span><span>'+Math.round(d.readiness)+'%</span></div><div class="bt"><i style="width:'+d.readiness+'%"></i></div></div>';}).join('')+'</div>' : '';
-    var strengths = (r.strengths&&r.strengths.length)?'<div class="rc-note"><b>Strengths:</b> '+r.strengths.map(esc).join(', ')+'</div>':'';
-    var prio = (r.priorities&&r.priorities.length)?'<ul class="rc-prio"><li style="border:0;font-weight:600;color:var(--ink)">Top priority areas</li>'+r.priorities.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>':'';
-    var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so we show qualitative observations rather than a headline score. Complete more fields for a scored result.</div>':'';
+    var showAreas = (r.status==='scored'||r.status==='range'||r.status==='uncertain'||r.status==='observations');
+    var strengths = (r.strengths&&r.strengths.length)?'<div class="rc-note"><b>Key strengths:</b> '+r.strengths.map(esc).join(', ')+'</div>'
+      : (showAreas?'<div class="rc-note"><b>Key strengths:</b> no area is yet demonstrated at a strong level on the information provided.</div>':'');
+    var prio = (r.priorities&&r.priorities.length)
+      ? '<ul class="rc-prio"><li style="border:0;font-weight:600;color:var(--ink)">Priority improvement areas</li>'+r.priorities.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>'
+      : (showAreas?'<div class="rc-note"><b>Priority improvement areas:</b> no verified improvement area was identified from the information provided. This is not a guarantee of readiness.</div>':'');
+    var needsInfo = (showAreas&&r.needsInfo&&r.needsInfo.length)?'<div class="rc-note rc-needinfo"><b>Areas requiring further information:</b> '+r.needsInfo.map(esc).join(', ')+'. These were answered only in part, so their readiness is not yet assessed.</div>':'';
+    var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so this is a preliminary view rather than a classification. Complete more fields for a classified result.</div>':'';
     var insuffNote = r.status==='insufficient'?'<div class="rc-note">Not enough information was provided for a reliable indication (coverage below 60%).</div>':'';
-    var uncNote = r.status==='uncertain'?'<div class="rc-warnbox"><b>Measurable data is thin:</b> your documentation and process readiness look strong, but too few measurable figures (admissions, faculty, outcomes) were provided to confirm a headline band. This is an uncertainty, not a weakness. An independent As-Is Study closes this gap.</div>':'';
+    var uncNote = r.status==='uncertain'?'<div class="rc-warnbox"><b>Additional information required:</b> your documentation and process readiness are strong, but quantitative preparedness could not be determined from the measurable information provided. This is an uncertainty, not a weakness.</div>':'';
+    var hasReadingDash=(r.status==='scored'||r.status==='range'||r.status==='uncertain');
     var prepRows=[];
-    if(r.quantReadiness!=null) prepRows.push(['Quantitative preparedness',r.quantReadiness,r.quantCoverage!=null?(' (coverage '+r.quantCoverage+'%)'):'']);
-    if(r.processReadiness!=null) prepRows.push(['Process and evidence preparedness',r.processReadiness,'']);
+    if(hasReadingDash){
+      var qcov=(r.quantCoverage!=null)?(' (coverage '+r.quantCoverage+'%)'):'';
+      if(r.quantReadiness!=null) prepRows.push(['Quantitative preparedness'+qcov, r.quantReadiness, false]);
+      else if(r.quantCoverage!=null) prepRows.push(['Quantitative preparedness'+qcov, null, true]); // could not be determined
+      if(r.processReadiness!=null) prepRows.push(['Process and evidence preparedness', r.processReadiness, false]);
+    }
     var prep = prepRows.length?'<div class="rc-bars rc-prep">'+prepRows.map(function(p){
-        return '<div class="rc-bar"><div class="bl"><span>'+esc(p[0])+esc(p[2])+'</span><span>'+Math.round(p[1])+'%</span></div><div class="bt"><i style="width:'+p[1]+'%"></i></div></div>';}).join('')+'</div>':'';
+        if(p[2]) return '<div class="rc-bar"><div class="bl"><span>'+esc(p[0])+'</span><span class="rc-undet">could not be determined</span></div><div class="bt"><i style="width:0"></i></div></div>';
+        return '<div class="rc-bar"><div class="bl"><span>'+esc(p[0])+'</span><span>'+Math.round(p[1])+'%</span></div><div class="bt"><i style="width:'+p[1]+'%"></i></div></div>';}).join('')+'</div>':'';
     var obsv = r.observation?'<div class="rc-note rc-obsv"><b>Observation:</b> '+esc(r.observation)+'</div>':'';
     return '<div class="rc-res"><h3>'+esc(r.framework)+' \u2014 '+esc(r.category)+' <span class="rc-badge '+bcls+'">'+esc(badge)+'</span></h3>'+
-      warn+review+capped+uncNote+dial+obsNote+insuffNote+prep+bars+strengths+prio+obsv+adv+
+      warn+review+capped+uncNote+dial+obsNote+insuffNote+prep+bars+strengths+prio+needsInfo+obsv+verNote+adv+
       '<div class="rc-note">Indicative outlook: '+esc(r.potential)+'</div></div>';
   }
 

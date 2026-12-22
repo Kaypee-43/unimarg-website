@@ -118,7 +118,7 @@ async function renderPdf(p) {
     : f.status === 'insufficient' ? { t: 'Insufficient information', c: MUT }
     : { t: 'Observations only', c: BLUED };
   const gaugeLabel = (f) => f.status === 'scored'
-    ? (f.index != null ? { l: String(f.index), s: 'of 100', pct: f.index } : { l: f.band, s: 'held', pct: 50 })
+    ? (f.index != null ? { l: String(f.index), s: 'of 100', pct: f.index } : { l: f.band, s: 'readiness', pct: 50 })
     : f.status === 'range' ? { l: 'Range', s: rangeStr(f), pct: 0 }
     : f.status === 'uncertain' ? { l: 'Pending', s: 'data', pct: 0 }
     : f.status === 'warning' ? { l: 'Check', s: 'eligibility', pct: 0 }
@@ -140,10 +140,15 @@ async function renderPdf(p) {
     for (const [i, l] of wrap('Indicative outlook: ' + (f.potential || ''), font, 9, CW - 118).slice(0, 2).entries()) text(l, tx, y - 62 - i * 11, 9, font, BODY);
     if (f.advisory) text('Regulatory eligibility: unverified (advisory pilot)', tx, y - 86, 8, font, MUT);
     y = gy - 60;
+    if (f.versionNote) {
+      for (const l of wrap('Eligibility: manual verification required. ' + f.versionNote, font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; }
+      y -= 4;
+    }
 
-    // Performance indicators
+    // Performance indicators. Only domains answered to a trustworthy coverage show a
+    // performance bar; partially answered domains are reported under "further information".
     text('Broad performance indicators', M, y, 10.5, bold, INK); y -= 16;
-    const doms = (f.domains || []).filter(d => d.answered).slice(0, 6);
+    const doms = (f.domains || []).filter(d => d.answered && d.judged !== false).slice(0, 6);
     if (doms.length) {
       const bw = CW - 185;
       for (const d of doms) {
@@ -153,49 +158,71 @@ async function renderPdf(p) {
         rightText(Math.round(d.readiness) + '%', Wd - M, y - 2, 8.6, bold, BLUED);
         y -= 15;
       }
-    } else { text('Not enough information to show area indicators.', M, y, 8.6, font, MUT); y -= 15; }
+    } else { text('Not enough fully answered areas to show performance indicators.', M, y, 8.6, font, MUT); y -= 15; }
     y -= 4;
-    // Strengths + priorities, two columns
+    // Strengths + priorities, two columns. A domain never appears in both; a fully
+    // demonstrated area is never a weakness; fewer than three is shown honestly.
     const colW = (CW - 16) / 2, cL = M, cR = M + colW + 16;
     const top = y;
     text('Key strengths', cL, y, 10, bold, GREEN); let yl = y - 14;
-    const st = (f.strengths || []).slice(0, 2);
+    const st = (f.strengths || []).slice(0, 3);
     if (st.length) for (const s of st) { text('. ' + s, cL, yl, 9, font, BODY); yl -= 13; }
-    else { text('. Reported areas are broadly even', cL, yl, 9, font, MUT); yl -= 13; }
+    else { for (const l of wrap('No area is yet demonstrated at a strong level on the information provided.', font, 9, colW).slice(0, 3)) { text(l, cL, yl, 9, font, MUT); yl -= 12; } }
     text('Priority improvement areas', cR, top, 10, bold, REDC); let yr = top - 14;
     const pr = (f.priorities || []).slice(0, 3);
     if (pr.length) for (const s of pr) { text('. ' + s, cR, yr, 9, font, BODY); yr -= 13; }
-    else { text('. Add more figures to prioritise', cR, yr, 9, font, MUT); yr -= 13; }
+    else { for (const l of wrap('No verified improvement area was identified from the information provided; this is not a guarantee of readiness.', font, 9, colW).slice(0, 4)) { text(l, cR, yr, 9, font, MUT); yr -= 12; } }
     y = Math.min(yl, yr) - 6;
-    if (f.capped) { for (const l of wrap('Note: documentation is strong but measurable performance is weak by comparison, so the headline is held pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
+    // Areas requiring further information (partially answered domains).
+    if ((f.needsInfo || []).length) {
+      const ni = f.needsInfo.slice(0, 6).join(', ');
+      for (const l of wrap('Areas requiring further information: ' + ni + '. Answered only in part, so their readiness is not yet assessed.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; }
+      y -= 2;
+    }
+    if (f.capped) { for (const l of wrap('Classification held at Moderate Readiness: documented processes are ahead of measurable performance, pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
     // Space is partitioned: results with a readiness reading (scored, range, uncertain)
     // get the preparedness split + observation; eligibility/coverage cases get the
     // explanatory panel below. This keeps the one-page layout clear of the CTA band.
     const hasReading = ['scored', 'range', 'uncertain'].includes(f.status);
-    // Preparedness split: measurable vs documented, reported separately.
-    if (hasReading && (f.quantReadiness != null || f.processReadiness != null)) {
+    // Preparedness split: measurable vs documented, reported separately. When quantitative
+    // preparedness cannot be determined, its coverage is still stated explicitly (never
+    // omitted and never shown as zero performance).
+    const qUndet = f.quantReadiness == null && f.quantCoverage != null;
+    if (hasReading && (f.quantReadiness != null || qUndet || f.processReadiness != null)) {
       y -= 2;
       text('Preparedness breakdown', M, y, 9, bold, INK); y -= 13;
       const pbw = CW - 230;
       const prows = [];
-      if (f.quantReadiness != null) prows.push(['Quantitative preparedness' + (f.quantCoverage != null ? ' (coverage ' + f.quantCoverage + '%)' : ''), f.quantReadiness]);
+      if (f.quantReadiness != null) prows.push(['Quantitative preparedness (coverage ' + (f.quantCoverage != null ? f.quantCoverage + '%' : 'n/a') + ')', f.quantReadiness]);
+      else if (qUndet) prows.push(['Quantitative preparedness (coverage ' + f.quantCoverage + '%)', null]);
       if (f.processReadiness != null) prows.push(['Process and evidence preparedness', f.processReadiness]);
       for (const [lab, v] of prows) {
         text(lab, M, y - 2, 8.3, font, BODY);
-        page.drawRectangle({ x: M + 195, y: y - 3, width: pbw, height: 6, color: LINE });
-        page.drawRectangle({ x: M + 195, y: y - 3, width: pbw * Math.max(0, Math.min(100, v)) / 100, height: 6, color: BLUED });
-        rightText(Math.round(v) + '%', Wd - M, y - 2, 8.3, bold, BLUED);
+        if (v == null) {
+          rightText('could not be determined', Wd - M, y - 2, 8.3, font, MUT);
+        } else {
+          page.drawRectangle({ x: M + 195, y: y - 3, width: pbw, height: 6, color: LINE });
+          page.drawRectangle({ x: M + 195, y: y - 3, width: pbw * Math.max(0, Math.min(100, v)) / 100, height: 6, color: BLUED });
+          rightText(Math.round(v) + '%', Wd - M, y - 2, 8.3, bold, BLUED);
+        }
         y -= 13;
       }
+      // When unanswered measurable items drive the cap, state the conservative lower bound.
+      if (f.capped && f.quantLow != null && f.quantReadiness != null && f.quantLow < f.quantReadiness - 0.5) {
+        text('Conservative quantitative lower bound ' + f.quantLow + '% (unanswered measurable items counted as zero).', M, y, 7.6, font, MUT);
+        y -= 11;
+      }
     }
-    // Short personalised executive observation.
+    // Short personalised executive observation. The box sizes to its content (up to 3 lines).
     if (hasReading && f.observation) {
       y -= 2;
-      page.drawRectangle({ x: M, y: y - 26, width: CW, height: 26, color: TINT });
-      text('Executive observation', M + 10, y - 11, 8.3, bold, INK);
-      let oy = y - 11; const ox = M + 118;
-      for (const l of wrap(f.observation, font, 8.3, CW - 128).slice(0, 2)) { text(l, ox, oy, 8.3, font, BODY); oy -= 10; }
-      y -= 32;
+      const olines = wrap(f.observation, font, 8.3, CW - 128).slice(0, 3);
+      const boxH = Math.max(26, 10 + olines.length * 11);
+      page.drawRectangle({ x: M, y: y - boxH, width: CW, height: boxH, color: TINT });
+      text('Executive observation', M + 10, y - 13, 8.3, bold, INK);
+      let oy = y - 13; const ox = M + 118;
+      for (const l of olines) { text(l, ox, oy, 8.3, font, BODY); oy -= 11; }
+      y -= boxH + 6;
     }
     // Eligibility/coverage cases (no readiness reading) get the explanatory panel.
     if (!hasReading) {
@@ -229,8 +256,10 @@ async function renderPdf(p) {
       text(f.fw + ' . ' + f.cat, tx, y - 18, 11, bold, BLUED);
       const chip = chipOf(f);
       rightText(chip.t, Wd - M - 12, y - 18, 10, bold, chip.c);
-      text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : '') + '   .   ' + (f.potential || ''), tx, y - 34, 8.3, font, BODY);
-      const pr = (f.priorities || []).slice(0, 3).join('   .   ') || 'Not enough data to prioritise';
+      text('Coverage ' + (f.coverage != null ? f.coverage + '%' : 'n/a') + (f.limited ? ' (limited)' : '') + '   .   ' + (f.potential || '') + (f.versionNote ? '   .   Eligibility: manual verification required' : ''), tx, y - 34, 8.3, font, BODY);
+      const pr = (f.priorities || []).length ? f.priorities.slice(0, 3).join('   .   ')
+        : (f.noImprovement ? 'No verified improvement area identified from the information provided'
+          : (f.needsInfo && f.needsInfo.length ? 'Further information required: ' + f.needsInfo.slice(0, 3).join(', ') : 'Not enough information to prioritise'));
       for (const [i, l] of wrap('Priority areas: ' + pr, font, 8, CW - 90 - 14).slice(0, 2).entries()) text(l, tx, y - 48 - i * 11, 8, font, MUT);
       y -= ch + 10;
     }

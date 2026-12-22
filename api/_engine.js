@@ -127,12 +127,24 @@ function compute(profile, answers, variantValue) {
   if (missingDomain) { classification = null; }
 
   // Separate preparedness readings (0..100), reported independently.
-  const quantReadiness = quantAnswered ? round(100 * quantEarned / quantAnswered, 1) : null; // measurable
+  const quantReadiness = quantAnswered ? round(100 * quantEarned / quantAnswered, 1) : null; // answered-only point estimate
   const processReadiness = procAnswered ? round(100 * procEarned / procAnswered, 1) : null;  // documentation/process
   // Quantitative coverage: answered applicable quantitative weight over TOTAL applicable
   // quantitative weight (not over overall answered weight). A thin measurable base must
   // not be read as confirmed performance either way.
-  const quantCoverage = quantApplicable ? round(100 * quantAnswered / quantApplicable, 1) : null;
+  // Raw (unrounded) ratios drive the threshold decisions, so a value like 79.99% is not
+  // rounded up to 80% and across a boundary. Rounded copies are returned for display only.
+  const quantCoverageRaw = quantApplicable ? (100 * quantAnswered / quantApplicable) : null;
+  const quantLowRaw = quantApplicable ? (100 * quantEarned / quantApplicable) : null;
+  const quantCoverage = quantCoverageRaw == null ? null : round(quantCoverageRaw, 1);
+  // Conservative quantitative-preparedness bounds over the FULL applicable quantitative
+  // weight, independent of overall readiness. Lower bound counts every unanswered
+  // quantitative item as zero; upper bound counts it as full. These close the selective-
+  // withholding loophole: dropping the weakest measurable items raises the answered-only
+  // point estimate but cannot raise the conservative lower bound, which still charges the
+  // withheld weight as zero.
+  const quantLow = quantLowRaw == null ? null : round(quantLowRaw, 1);
+  const quantHigh = quantApplicable ? round(100 * (quantEarned + (quantApplicable - quantAnswered)) / quantApplicable, 1) : null;
   const OUTCOMES_WEAK = 55;      // provisional UniMarg pilot threshold (documented)
   const QUANT_COV_MIN = 80;      // measurable coverage required to confirm a Good/Strong headline
   const MOD = BANDS.find(b => b.key === 'moderate'); // 55..<70
@@ -142,10 +154,13 @@ function compute(profile, answers, variantValue) {
   // uncertainty, never as confirmed poor performance.
   let outcomesCapped = false, quantInsufficient = false;
   if (classification && classification.min >= 70 && quantApplicable > 0) {
-    if (quantCoverage != null && quantCoverage < QUANT_COV_MIN) {
+    if (quantCoverageRaw != null && quantCoverageRaw < QUANT_COV_MIN) {
       quantInsufficient = true; showNumber = false; // not enough measurable data to confirm
-    } else if (quantReadiness != null && quantReadiness < OUTCOMES_WEAK) {
-      classification = MOD; outcomesCapped = true; showNumber = false; // measurable performance weak
+    } else if (quantLowRaw != null && quantLowRaw < OUTCOMES_WEAK) {
+      // The CONSERVATIVE measurable preparedness is below the weak threshold, or its range
+      // crosses 55% (quantLow < 55 <= quantHigh). A higher classification is not supported,
+      // and withholding weak measurable items cannot buy one. Hold at Moderate.
+      classification = MOD; outcomesCapped = true; showNumber = false;
     }
   }
   const outcomesReadiness = quantReadiness; // back-compat alias
@@ -153,13 +168,28 @@ function compute(profile, answers, variantValue) {
   // if bounds straddle a boundary, do not show a firm band (show range instead)
   const firmBand = showNumber && classification && !straddle && !missingDomain;
 
-  // Priorities: answered shortfall by domain, descending, ties by domain order
-  const priorities = Object.values(domains)
-    .filter(d => d.answeredWeight > 0)
-    .map(d => ({ group: d.group, gap: d.answeredWeight - d.earned, order: d.order,
-                 readiness: d.answeredWeight ? (100 * d.earned) / d.answeredWeight : 0 }))
-    .sort((a, b) => (b.gap - a.gap) || (a.order - b.order));
-  const strengths = priorities.slice().sort((a, b) => (b.readiness - a.readiness) || (a.order - b.order));
+  // Domain classification. Each domain lands in exactly one of: strength, improvement
+  // area, or "needs further information". A domain is judged on performance only when it
+  // is answered to at least DOMAIN_INFO_MIN coverage; below that, its low or high reading
+  // is not trustworthy and it is reported as missing information, never as a weakness.
+  // A domain at or above DOMAIN_STRONG readiness is a strength and can never be a weakness.
+  const DOMAIN_INFO_MIN = 60;  // answered coverage needed before a domain's performance is judged
+  const DOMAIN_STRONG = 70;    // Good or better = a genuine strength (not an improvement area)
+  const dom = Object.values(domains).filter(d => d.weight > 0).map(d => {
+    const dc = d.weight ? (100 * d.answeredWeight) / d.weight : 0;
+    const readiness = d.answeredWeight ? (100 * d.earned) / d.answeredWeight : null;
+    return { group: d.group, order: d.order, answeredWeight: d.answeredWeight, weight: d.weight,
+      coverage: round(dc, 1), readiness: readiness == null ? null : round(readiness, 1),
+      gap: d.answeredWeight - d.earned };
+  });
+  const judgeable = dom.filter(d => d.answeredWeight > 0 && d.coverage >= DOMAIN_INFO_MIN && d.readiness != null);
+  const needsInfoDoms = dom.filter(d => d.answeredWeight === 0 || d.coverage < DOMAIN_INFO_MIN);
+  const strengthDoms = judgeable.filter(d => d.readiness >= DOMAIN_STRONG)
+    .sort((a, b) => (b.readiness - a.readiness) || (a.order - b.order));
+  const improvementDoms = judgeable.filter(d => d.readiness < DOMAIN_STRONG)
+    .sort((a, b) => (b.gap - a.gap) || (a.order - b.order)); // biggest demonstrated shortfall first
+  const priorities = improvementDoms;
+  const strengths = strengthDoms;
 
   return {
     version: profile.version, framework: profile.framework, category: profile.category,
@@ -169,12 +199,16 @@ function compute(profile, answers, variantValue) {
     low: round(low, 2), high: round(high, 2),
     release, showNumber, firmBand, straddle, missingDomain, invalids,
     outcomesReadiness, outcomesCapped, quantInsufficient,
-    quantReadiness, processReadiness, quantCoverage,
+    quantReadiness, processReadiness, quantCoverage, quantLow, quantHigh,
     classification: classification ? classification.label : null,
     classificationKey: classification ? classification.key : null,
-    domains: Object.values(domains).map(d => ({ group: d.group, readiness: round(d.answeredWeight ? 100 * d.earned / d.answeredWeight : 0, 1), answered: d.answeredWeight > 0 })),
+    domains: dom.map(d => ({ group: d.group, readiness: d.readiness == null ? 0 : d.readiness,
+      answered: d.answeredWeight > 0, coverage: d.coverage,
+      judged: d.answeredWeight > 0 && d.coverage >= DOMAIN_INFO_MIN })),
     priorities: priorities.slice(0, 3).map(p => p.group),
-    strengths: strengths.filter(s => s.readiness >= 70).slice(0, 3).map(s => s.group),
+    strengths: strengths.slice(0, 3).map(s => s.group),
+    needsInfo: needsInfoDoms.slice(0, 4).map(d => d.group),
+    noImprovement: improvementDoms.length === 0,
   };
 }
 
@@ -225,7 +259,11 @@ function computeGate(route, answers) {
     else if (outcome === 1) unresolved.push(q.label);
     if (outcome < code) code = outcome;
   }
-  return { code, warnings, unresolved, advisoryEligibility: !!route.advisoryEligibility };
+  // A route may carry a pre-qualifier source-version caveat. While the applicable edition
+  // or effective date is not confirmed against the official authority, definitive
+  // eligibility is not asserted: the caveat is surfaced as "manual verification required".
+  return { code, warnings, unresolved, advisoryEligibility: !!route.advisoryEligibility,
+    versionNote: route.versionNote || null };
 }
 
 module.exports.computeGate = computeGate;

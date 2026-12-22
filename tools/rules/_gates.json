@@ -221,7 +221,8 @@
      "unit": "",
      "critical": true
     }
-   ]
+   ],
+   "versionNote": "Pre-qualifier edition and effective date not yet confirmed against the official NBA source; eligibility requires manual verification."
   },
   "nirf-overall": {
    "advisoryEligibility": false,

@@ -45,16 +45,18 @@ function present(slug, res, gate) {
     return 'Strong self-declared readiness; independent verification recommended';
   };
   const pretty = prettyDomain;
-  const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered }));
+  const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered, coverage: d.coverage, judged: d.judged }));
   const topStrength = (res.strengths[0] ? pretty(res.strengths[0]) : null);
   const topPriority = (res.priorities[0] ? pretty(res.priorities[0]) : null);
   const out = {
     framework: res.framework, category: res.category, slug,
     coverage: res.coverage, release: res.release,
     domains: prettyDomains, priorities: res.priorities.map(pretty), strengths: res.strengths.map(pretty),
+    needsInfo: (res.needsInfo || []).map(pretty), noImprovement: !!res.noImprovement,
     gateCode: gate.code, gateWarnings: gate.warnings, gateUnresolved: gate.unresolved,
-    advisoryEligibility: !!gate.advisoryEligibility,
+    advisoryEligibility: !!gate.advisoryEligibility, versionNote: gate.versionNote || null,
     quantReadiness: res.quantReadiness, processReadiness: res.processReadiness, quantCoverage: res.quantCoverage,
+    quantLow: res.quantLow, quantHigh: res.quantHigh,
     low: res.low, high: res.high,
     outcomesCapped: !!res.outcomesCapped, quantInsufficient: !!res.quantInsufficient, outcomesReadiness: res.outcomesReadiness,
     showNumber: false, band: null, index: null, status: '', potential: '', observation: '',
@@ -68,27 +70,33 @@ function present(slug, res, gate) {
     out.status = 'observations'; out.potential = potentialOf(res.index, res.release);
     obs('This is a preliminary view; completing more fields will produce a scored result.'); return out;
   }
-  // Not enough measurable data to confirm a high band (uncertainty, not poor performance).
+  // Not enough measurable information to determine a classification (uncertainty, not poor performance).
   if (res.quantInsufficient) {
     out.status = 'uncertain'; out.showNumber = false; out.band = null; out.index = null;
-    out.potential = 'Process readiness is strong, but measurable data is too thin to confirm a headline band';
-    obs('Documentation is well ahead of the measurable data provided. More figures on admissions, faculty and outcomes would confirm the headline.');
+    out.potential = 'Classification Pending Further Information';
+    obs('Process and documentation readiness are strong. Quantitative preparedness could not be determined because the measurable information provided covers only ' + (res.quantCoverage != null ? res.quantCoverage + '%' : 'a small part') + ' of the applicable quantitative indicators. Additional figures on admissions, faculty and outcomes are required to determine a classification.');
     return out;
   }
-  // Outcomes floor: documented processes ahead of weak measurable performance.
+  // Documented processes ahead of weak measurable performance: classification held at Moderate.
   if (res.outcomesCapped) {
     out.status = 'scored'; out.showNumber = false; out.band = res.classification;
     out.index = null; out.limitedCoverage = res.release === 'limited';
-    out.potential = 'Measurable performance is weak relative to documented processes; headline held pending verification';
-    obs('Your documentation is ahead of your measurable performance. That gap is where an independent As-Is Study adds the most.');
+    out.potential = 'Moderate Readiness';
+    if (res.quantLow != null && res.quantReadiness != null && res.quantLow < res.quantReadiness - 0.5) {
+      // Selective withholding: answered-only quant looks higher, but the conservative lower
+      // bound (unanswered measurable items charged as zero) is what holds the classification.
+      obs('Classification held at Moderate Readiness. The quantitative information provided reads ' + res.quantReadiness + '%, but allowing for the measurable indicators not provided, conservative quantitative preparedness is as low as ' + res.quantLow + '%, below the 55% threshold.');
+    } else {
+      obs('Documented processes are ahead of measurable performance: quantitative preparedness ' + (res.quantReadiness != null ? res.quantReadiness + '%' : 'is low') + ' against process and evidence preparedness of ' + (res.processReadiness != null ? res.processReadiness + '%' : 'a higher level') + '. The classification is held at Moderate Readiness pending independent verification.');
+    }
     return out;
   }
-  // Uncertainty range: the possible range crosses a classification boundary.
+  // The indicative range crosses a classification boundary.
   if (res.straddle) {
     out.status = 'range'; out.showNumber = false; out.band = null; out.index = null;
     out.rangeBands = [...new Set([bandOf(res.low).label, bandOf(res.high).label])];
-    out.potential = 'Indicative range crosses a classification boundary; headline band withheld';
-    obs('Your indicative range spans ' + out.rangeBands.join(' and ') + '. Completing more fields will settle which band applies.');
+    out.potential = 'Indicative Readiness Range';
+    obs('On the information provided, the indicative readiness range spans ' + out.rangeBands.join(' to ') + '. A single classification is not stated while the range crosses a boundary; completing more fields will narrow it.');
     return out;
   }
   // limited or full coverage, firm band allowed
@@ -96,7 +104,9 @@ function present(slug, res, gate) {
   out.index = res.index; out.limitedCoverage = res.release === 'limited';
   out.potential = potentialOf(res.index, res.release);
   obs((topStrength ? topStrength + ' is your strongest area' : 'Your reported areas are broadly even') +
-      (topPriority ? ', and ' + topPriority + ' is the clearest priority.' : '.'));
+      (topPriority ? ', and ' + topPriority + ' is the clearest area to strengthen.'
+        : (out.needsInfo.length ? ', and no area shows a demonstrated shortfall on the information provided.'
+          : '; no clear improvement area stands out from the information provided.')));
   return out;
 }
 
@@ -220,11 +230,14 @@ function reportPayload(meta, results) {
       band: r.band, index: r.showNumber ? r.index : null, coverage: r.coverage,
       potential: r.potential, priorities: r.priorities, strengths: r.strengths,
       warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility,
+      versionNote: r.versionNote || null,
       capped: !!r.outcomesCapped, quantInsufficient: !!r.quantInsufficient,
       low: r.low, high: r.high, rangeBands: r.rangeBands || null,
       quantReadiness: r.quantReadiness, processReadiness: r.processReadiness, quantCoverage: r.quantCoverage,
+      quantLow: r.quantLow, quantHigh: r.quantHigh,
       observation: r.observation || '',
-      domains: (r.domains || []).filter(d => d.answered).slice(0, 6).map(d => ({ group: d.group, readiness: d.readiness, answered: d.answered })) })),
+      needsInfo: r.needsInfo || [], noImprovement: !!r.noImprovement,
+      domains: (r.domains || []).filter(d => d.answered).slice(0, 6).map(d => ({ group: d.group, readiness: d.readiness, answered: d.answered, coverage: d.coverage, judged: d.judged })) })),
   };
 }
 module.exports.present = present;

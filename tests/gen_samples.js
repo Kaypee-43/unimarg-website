@@ -7,7 +7,7 @@ const { compute, computeGate } = require('../api/_engine.js');
 const { present, reportPayload } = require('../api/assess.js');
 const { renderPdf } = require('../api/report.js');
 const GATES = JSON.parse(fs.readFileSync(path.join(RD, '_gates.json'))).routes;
-const OUT = '/mnt/project-files/readiness-tool/round4/samples/';
+const OUT = '/mnt/project-files/readiness-tool/round5/samples/';
 fs.mkdirSync(OUT, { recursive: true });
 const rule = (slug) => JSON.parse(fs.readFileSync(path.join(RD, slug + '.json')));
 
@@ -63,31 +63,42 @@ async function build(file, meta, results) {
 }
 
 (async () => {
-  // 1. Strong institution
-  await build('01_strong_institution.pdf', META('Northgate Institute of Technology', 'Pune', 'Maharashtra'),
-    [one('nba-eng-tier1', answersFor(rule('nba-eng-tier1'), { stage: 1, quant: 0.98 }))]);
-  // 2. Moderate institution
-  await build('02_moderate_institution.pdf', META('Riverside University', 'Nagpur', 'Maharashtra'),
-    [one('naac-university', answersFor(rule('naac-university'), { stage: 0.4, quant: 1 }))]);
-  // 3. Weak institution
-  await build('03_weak_institution.pdf', META('Lakeview College', 'Indore', 'Madhya Pradesh'),
-    [one('naac-university', answersFor(rule('naac-university'), { stage: 0.4, quant: 0.4 }))]);
-  // 4. Incomplete institution
-  await build('04_incomplete_institution.pdf', META('Hillcrest University', 'Jaipur', 'Rajasthan'),
-    [one('naac-university', answersFor(rule('naac-university'), { stage: 1, quant: 1, answerFrac: 0.35 }))]);
-  // 5. Failed eligibility (MBA, only 2 graduated batches)
-  await build('05_failed_eligibility.pdf', META('Summit Business School', 'Surat', 'Gujarat'),
-    [one('nba-mba', answersFor(rule('nba-mba'), { stage: 1, quant: 0.9 }), { g_batches: 2, g_sfr: 18, g_phd: 28, g_profs: true })]);
-  // 6. Strong documentation with weak measurable performance (outcomes cap)
-  await build('06_strong_docs_weak_performance.pdf', META('Meridian Management Institute', 'Vadodara', 'Gujarat'),
+  // Round-5 acceptance set (A to G), all engine-produced.
+
+  // A. Strong documentation and weak quantitative performance -> held at Moderate Readiness.
+  await build('A_strong_docs_weak_quant.pdf', META('Meridian Management Institute', 'Vadodara', 'Gujarat'),
     [one('nba-mba', answersFor(rule('nba-mba'), { stage: 1, quant: 0.18 }))]);
-  // 7. Strong measurable performance with poor documentation
-  await build('07_strong_performance_poor_docs.pdf', META('Crestwood Institute', 'Rajkot', 'Gujarat'),
-    [one('nba-mba', answersFor(rule('nba-mba'), { stage: 0, quant: 0.98 }))]);
-  // 8. Classification boundary uncertainty (range crosses a band line)
-  await build('08_boundary_uncertainty.pdf', META('Fairfield University', 'Bhopal', 'Madhya Pradesh'),
-    [one('naac-university', answersFor(rule('naac-university'), { stage: 1, quant: 1, stageMix: 0.62, skipEvery: 6 }))]);
-  // 9. Withholding weak quantitative answers (would otherwise show a high headline)
-  await build('09_withheld_quant_uncertain.pdf', META('Brookdale University', 'Ahmedabad', 'Gujarat'),
+
+  // B. Quantitative information completely unavailable -> Additional Information Required.
+  await build('B_quant_unavailable.pdf', META('Brookdale University', 'Ahmedabad', 'Gujarat'),
     [one('naac-university', answersFor(rule('naac-university'), { stage: 1, quant: 1, skipQuant: true }))]);
+
+  // C. Selective withholding of the weakest quantitative item. Answered-only quant looks
+  //    acceptable (~58%), but the conservative lower bound (~50%) holds it at Moderate.
+  const cAns = answersFor(rule('nba-mba'), { stage: 1, quant: 0.58 });
+  delete cAns['12']; // withhold the placement indicator (the "weakest"), coverage ~87%
+  await build('C_selective_withholding.pdf', META('Keystone Business School', 'Pune', 'Maharashtra'),
+    [one('nba-mba', cAns)]);
+
+  // D. Classification boundary uncertainty (range crosses a band line).
+  await build('D_boundary_uncertainty.pdf', META('Fairfield University', 'Bhopal', 'Madhya Pradesh'),
+    [one('naac-university', answersFor(rule('naac-university'), { stage: 1, quant: 1, stageMix: 0.62, skipEvery: 6 }))]);
+
+  // E. Perfect performance with no genuine improvement areas.
+  await build('E_perfect_no_improvement.pdf', META('Northgate Institute of Technology', 'Pune', 'Maharashtra'),
+    [one('nirf-overall', answersFor(rule('nirf-overall'), { stage: 1, quant: 1 }))]);
+
+  // F. Mixed strengths, weaknesses and missing information. Firm Good with three strengths,
+  //    two genuine priorities (fewer than three, shown honestly) and one partially answered
+  //    domain (Faculty: items 5 and 6 withheld) reported under further information.
+  const fAns = { 1: 90, 2: 2, 3: 2, 4: 90, 7: 1, 8: 1, 9: 0, 10: 0, 11: 90, 12: 2, 13: 2, 14: 2, 15: 2, 16: 2, 17: 70, 18: 70, 19: 2, 20: 2, 21: 2, 22: 2, 23: 2, 24: 2, 25: 2 };
+  await build('F_mixed.pdf', META('Riverside University', 'Nagpur', 'Maharashtra'),
+    [one('naac-university', fAns)]);
+
+  // G. Combined NAAC, NBA and NIRF (three independent assessments, no combined score).
+  await build('G_combined.pdf', META('Greenfield University', 'Ahmedabad', 'Gujarat'), [
+    one('naac-university', answersFor(rule('naac-university'), { stage: 1, quant: 0.9 })),
+    one('nba-mba', answersFor(rule('nba-mba'), { stage: 1, quant: 0.18 })),
+    one('nirf-overall', answersFor(rule('nirf-overall'), { stage: 0.4, quant: 1 })),
+  ]);
 })();
