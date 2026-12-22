@@ -114,11 +114,13 @@
    "domain": "5 Students",
    "group": "5 Students",
    "label": "Placement, higher studies and entrepreneurship",
-   "rule": "Count2",
+   "rule": "Placement",
    "weight": 3.333333333333333,
-   "inputType": "count2",
-   "numLabel": "Graduates placed, in higher study, or self-employed (most recent completed batch)",
-   "denLabel": "Students admitted in the first year of that batch"
+   "inputType": "placement",
+   "xLabel": "Students placed in employment (most recent completed batch)",
+   "yLabel": "Students progressing to higher education",
+   "zLabel": "Students turned entrepreneur (management-related)",
+   "nLabel": "Students admitted in the first year of that batch"
   },
   {
    "id": 13,

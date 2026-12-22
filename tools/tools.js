@@ -134,7 +134,10 @@
   var DOMNAMES={'Mission':'Vision and Mission','Governance':'Governance and Management','Outcomes':'Programme Outcomes','Curriculum':'Curriculum and Delivery','Teaching':'Teaching and Learning','Assessment':'Assessment and Evaluation','Students':'Student Progression','Faculty':'Faculty Strength and Quality','Contributions':'Faculty Research and Contributions','Connections':'Industry and International Linkages','Engagement':'Industry and Community Engagement','Facilities':'Facilities and Resources','Infrastructure':'Infrastructure and Resources','Finance':'Financial Management','Sustainability':'Financial Sustainability','Alumni':'Alumni Engagement','Improvement':'Continuous Improvement','Research':'Research and Professional Practice'};
   function prettyDom(s){ var b=String(s).replace(/^\d+\s*/,'').replace(/&/g,'and').trim(); return DOMNAMES[b]||b; }
   function isAnswered(v){ if(v==null||v==='') return false;
-    if(typeof v==='object') return v.n!=null&&v.n!==''&&v.d!=null&&v.d!==''; return true; }
+    if(typeof v==='object'){
+      if('x' in v||'y' in v||'z' in v||'n' in v && !('d' in v)){ return ['x','y','z','n'].every(function(k){return v[k]!=null&&v[k]!=='';}); }
+      return v.n!=null&&v.n!==''&&v.d!=null&&v.d!==''; }
+    return true; }
   function progressPct(){ var tot=0,ans=0; state.selected.forEach(function(s){ var m=state.manifests[s.slug];
     tot+=m.items.length; var a=state.answers[s.slug]; m.items.forEach(function(it){ if(isAnswered(a[it.id])) ans++; }); });
     return tot?Math.round(100*ans/tot):0; }
@@ -222,6 +225,19 @@
           unk.classList.remove('on'); upd(); }
         ins.forEach(function(x){ x.addEventListener('input',sync); });
         unk.addEventListener('click',function(){ delete ans[it.id]; ins.forEach(function(x){x.value='';}); der.textContent=''; unk.classList.add('on'); upd(); });
+      } else if (it.inputType==='placement'){
+        var po=(cur&&typeof cur==='object')?cur:{};
+        var pf=[['x',it.xLabel||'Students placed'],['y',it.yLabel||'Progressing to higher education'],['z',it.zLabel||'Turned entrepreneur'],['n',it.nLabel||'Admitted in first year']];
+        w.innerHTML=hdr+'<div class="rc-pair rc-pair4">'+
+          pf.map(function(f){return '<label><span>'+esc(f[1])+'</span><input type="number" inputmode="numeric" min="0" step="1" data-k="'+f[0]+'" value="'+(po[f[0]]!=null&&po[f[0]]!==''?esc(po[f[0]]):'')+'"></label>';}).join('')+
+          '<button type="button" class="unkbtn'+(cur==null?'':'')+'">Information unavailable</button><div class="rc-derived" aria-live="polite"></div></div>';
+        var pins=w.querySelectorAll('input'),punk=w.querySelector('.unkbtn'),pder=w.querySelector('.rc-derived');
+        function psync(){ var o={}; pins.forEach(function(x){ var v=x.value; if(v!=='') o[x.getAttribute('data-k')]=Number(v); });
+          if(o.x==null&&o.y==null&&o.z==null&&o.n==null){ delete ans[it.id]; pder.textContent=''; }
+          else { ans[it.id]=o; pder.textContent=(o.x!=null&&o.y!=null&&o.z!=null&&o.n!=null&&o.n>0)?('Placement index = '+Math.round(Math.min((o.x+o.y+1.2*o.z)/o.n,1)*1000)/10+'%'):''; }
+          punk.classList.remove('on'); upd(); }
+        pins.forEach(function(x){ x.addEventListener('input',psync); });
+        punk.addEventListener('click',function(){ delete ans[it.id]; pins.forEach(function(x){x.value='';}); pder.textContent=''; punk.classList.add('on'); upd(); });
       } else {
         var unit=it.inputType==='percent'?'%':(it.inputType==='ratio'?':1':'');
         w.innerHTML=hdr+'<div class="rc-num"><input type="number" inputmode="decimal" min="0" value="'+(cur!=null?esc(cur):'')+'"><span class="unit">'+unit+'</span><button type="button" class="unkbtn">Information unavailable</button></div>';
@@ -362,6 +378,13 @@
     else if (r.status==='review'){ badge='Review pending'; bcls='b-review'; }
     else if (r.status==='insufficient'){ badge='Insufficient data'; bcls='b-obs'; }
     else if (r.status==='observations'){ badge='Observations only'; bcls='b-obs'; }
+    else if (r.status==='range'){ badge='Indicative range'; bcls='b-obs';
+      var rb=(r.rangeBands&&r.rangeBands.length)?r.rangeBands.join(' to '):'two classifications';
+      dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(Math.round(r.low))+'\u2013'+esc(Math.round(r.high))+'</span></div>'+
+        '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">Your indicative range spans '+esc(rb)+'. We do not show a single headline band until the range settles.</div></div></div>'; }
+    else if (r.status==='uncertain'){ badge='Measurable data needed'; bcls='b-obs';
+      dial='<div class="rc-gauge"><div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>Pending</span></div>'+
+        '<div><div class="rc-cov">Coverage '+r.coverage+'%</div><div class="rc-note">'+esc(r.potential)+'</div></div></div>'; }
     else { badge=r.band; bcls=BANDCLS[r.band]||'b-good';
       var gnum = (r.showNumber&&r.index!=null) ? '<div class="rc-dial" style="--v:'+r.index+';--c:var(--blue-dark)"><span>'+r.index+'<small>/100</small></span></div>'
         : '<div class="rc-dial held" style="--v:0;--c:var(--grey)"><span>'+esc(r.band)+'</span></div>';
@@ -371,15 +394,22 @@
     var warn = (r.gateWarnings&&r.gateWarnings.length) ? '<div class="rc-warnbox"><b>Critical eligibility note:</b> '+r.gateWarnings.map(esc).join('; ')+'</div>' : '';
     var review = (r.status==='review'&&r.gateUnresolved&&r.gateUnresolved.length) ? '<div class="rc-warnbox"><b>Manual review required:</b> eligibility could not be confirmed from the information given. A specialist should verify: '+r.gateUnresolved.map(esc).join('; ')+'.</div>' : '';
     var adv = r.advisoryEligibility ? '<div class="rc-note">Regulatory eligibility: unverified (advisory pilot).</div>' : '';
-    var bars = (r.status==='scored'||r.status==='observations'||r.status==='review') && r.domains && r.domains.length ?
+    var bars = (r.status==='scored'||r.status==='observations'||r.status==='review'||r.status==='range'||r.status==='uncertain') && r.domains && r.domains.length ?
       '<div class="rc-bars">'+r.domains.filter(function(d){return d.answered;}).slice(0,6).map(function(d){
         return '<div class="rc-bar"><div class="bl"><span>'+esc(d.group)+'</span><span>'+Math.round(d.readiness)+'%</span></div><div class="bt"><i style="width:'+d.readiness+'%"></i></div></div>';}).join('')+'</div>' : '';
     var strengths = (r.strengths&&r.strengths.length)?'<div class="rc-note"><b>Strengths:</b> '+r.strengths.map(esc).join(', ')+'</div>':'';
     var prio = (r.priorities&&r.priorities.length)?'<ul class="rc-prio"><li style="border:0;font-weight:600;color:var(--ink)">Top priority areas</li>'+r.priorities.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>':'';
     var obsNote = r.status==='observations'?'<div class="rc-note">Coverage is below 80%, so we show qualitative observations rather than a headline score. Complete more fields for a scored result.</div>':'';
     var insuffNote = r.status==='insufficient'?'<div class="rc-note">Not enough information was provided for a reliable indication (coverage below 60%).</div>':'';
+    var uncNote = r.status==='uncertain'?'<div class="rc-warnbox"><b>Measurable data is thin:</b> your documentation and process readiness look strong, but too few measurable figures (admissions, faculty, outcomes) were provided to confirm a headline band. This is an uncertainty, not a weakness. An independent As-Is Study closes this gap.</div>':'';
+    var prepRows=[];
+    if(r.quantReadiness!=null) prepRows.push(['Quantitative preparedness',r.quantReadiness,r.quantCoverage!=null?(' (coverage '+r.quantCoverage+'%)'):'']);
+    if(r.processReadiness!=null) prepRows.push(['Process and evidence preparedness',r.processReadiness,'']);
+    var prep = prepRows.length?'<div class="rc-bars rc-prep">'+prepRows.map(function(p){
+        return '<div class="rc-bar"><div class="bl"><span>'+esc(p[0])+esc(p[2])+'</span><span>'+Math.round(p[1])+'%</span></div><div class="bt"><i style="width:'+p[1]+'%"></i></div></div>';}).join('')+'</div>':'';
+    var obsv = r.observation?'<div class="rc-note rc-obsv"><b>Observation:</b> '+esc(r.observation)+'</div>':'';
     return '<div class="rc-res"><h3>'+esc(r.framework)+' \u2014 '+esc(r.category)+' <span class="rc-badge '+bcls+'">'+esc(badge)+'</span></h3>'+
-      warn+review+capped+dial+obsNote+insuffNote+bars+strengths+prio+adv+
+      warn+review+capped+uncNote+dial+obsNote+insuffNote+prep+bars+strengths+prio+obsv+adv+
       '<div class="rc-note">Indicative outlook: '+esc(r.potential)+'</div></div>';
   }
 

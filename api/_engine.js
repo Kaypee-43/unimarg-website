@@ -41,6 +41,15 @@ function earnedFor(item, value) {
     const share = Math.min(n / d, 1);
     return { earned: share * w, answered: true };
   }
+  if (item.inputType === 'placement') { // NBA SAR 5.4.1: (X + Y + 1.2Z)/N, admitted-first-year base
+    const g = (k) => value && value[k];
+    if ([g('x'), g('y'), g('z'), g('n')].some(v => v === null || v === undefined || v === '')) return null; // incomplete -> unanswered
+    const x = Number(g('x')), y = Number(g('y')), z = Number(g('z')), n = Number(g('n'));
+    if (![x, y, z, n].every(isFinite) || x < 0 || y < 0 || z < 0) return { invalid: true };
+    if (n <= 0) return { invalid: true }; // zero/neg base -> review
+    const share = Math.min((x + y + 1.2 * z) / n, 1); // entrepreneurs weighted 1.2 per SAR
+    return { earned: share * w, answered: true };
+  }
   if (item.inputType === 'ratio') { // SFR: students per faculty
     const v = Number(value);
     if (!isFinite(v) || v <= 0) return { invalid: true }; // zero/neg denominator -> review
@@ -73,10 +82,16 @@ function compute(profile, answers, variantValue) {
   answers = answers || {};
   const domains = {};
   let earned = 0, answeredWeight = 0, applicableWeight = 0;
-  let quantEarned = 0, quantAnswered = 0; // measurable-outcome items only (percent/count2/ratio)
+  // Two preparedness tracks: quantitative/measurable (non-stage items) and
+  // process/evidence (stage items). Kept separate so a strong documentation
+  // score cannot stand in for weak or thin measurable data.
+  let quantEarned = 0, quantAnswered = 0, quantApplicable = 0;
+  let procEarned = 0, procAnswered = 0;
   const invalids = [];
   for (const it of profile.items) {
     applicableWeight += it.weight;
+    const isQuant = it.inputType !== 'stage';
+    if (isQuant) quantApplicable += it.weight;
     const g = it.group || it.domain;
     if (!domains[g]) domains[g] = { group: g, weight: 0, earned: 0, answeredWeight: 0, order: Object.keys(domains).length };
     domains[g].weight += it.weight;
@@ -85,7 +100,8 @@ function compute(profile, answers, variantValue) {
     if (r.invalid) { invalids.push(it.id); continue; }
     earned += r.earned; answeredWeight += r.earned != null ? it.weight : 0;
     domains[g].earned += r.earned; domains[g].answeredWeight += it.weight;
-    if (it.inputType !== 'stage') { quantEarned += r.earned; quantAnswered += it.weight; }
+    if (isQuant) { quantEarned += r.earned; quantAnswered += it.weight; }
+    else { procEarned += r.earned; procAnswered += it.weight; }
   }
   const round = (x, n = 4) => Math.round(x * 10 ** n) / 10 ** n;
   const coverage = applicableWeight ? (100 * answeredWeight) / applicableWeight : 0;
@@ -110,18 +126,29 @@ function compute(profile, answers, variantValue) {
   if (release === 'insufficient' || release === 'observations') { showNumber = false; }
   if (missingDomain) { classification = null; }
 
-  // Outcomes floor: documentation alone must not imply strong performance.
-  // When enough measurable-outcome items are answered but their readiness is weak,
-  // hold the headline band at Moderate and suppress the number. Guards against a
-  // documentation-heavy profile earning Good/Strong on process maturity alone.
-  const quantShare = answeredWeight ? quantAnswered / answeredWeight : 0;
-  const outcomesReadiness = quantAnswered ? round(100 * quantEarned / quantAnswered, 1) : null;
+  // Separate preparedness readings (0..100), reported independently.
+  const quantReadiness = quantAnswered ? round(100 * quantEarned / quantAnswered, 1) : null; // measurable
+  const processReadiness = procAnswered ? round(100 * procEarned / procAnswered, 1) : null;  // documentation/process
+  // Quantitative coverage: answered applicable quantitative weight over TOTAL applicable
+  // quantitative weight (not over overall answered weight). A thin measurable base must
+  // not be read as confirmed performance either way.
+  const quantCoverage = quantApplicable ? round(100 * quantAnswered / quantApplicable, 1) : null;
+  const OUTCOMES_WEAK = 55;      // provisional UniMarg pilot threshold (documented)
+  const QUANT_COV_MIN = 80;      // measurable coverage required to confirm a Good/Strong headline
   const MOD = BANDS.find(b => b.key === 'moderate'); // 55..<70
-  let outcomesCapped = false;
-  if (outcomesReadiness != null && quantShare >= 0.15 && outcomesReadiness < 55 &&
-      classification && classification.min >= 70) {
-    classification = MOD; outcomesCapped = true; showNumber = false;
+
+  // Guardrails apply only to a would-be Good/Strong headline (min >= 70): they can only
+  // hold or suppress it, never raise a lower band. Missing measurable data is treated as
+  // uncertainty, never as confirmed poor performance.
+  let outcomesCapped = false, quantInsufficient = false;
+  if (classification && classification.min >= 70 && quantApplicable > 0) {
+    if (quantCoverage != null && quantCoverage < QUANT_COV_MIN) {
+      quantInsufficient = true; showNumber = false; // not enough measurable data to confirm
+    } else if (quantReadiness != null && quantReadiness < OUTCOMES_WEAK) {
+      classification = MOD; outcomesCapped = true; showNumber = false; // measurable performance weak
+    }
   }
+  const outcomesReadiness = quantReadiness; // back-compat alias
 
   // if bounds straddle a boundary, do not show a firm band (show range instead)
   const firmBand = showNumber && classification && !straddle && !missingDomain;
@@ -141,7 +168,8 @@ function compute(profile, answers, variantValue) {
     coverage: round(coverage, 2), index: index == null ? null : round(index, 2),
     low: round(low, 2), high: round(high, 2),
     release, showNumber, firmBand, straddle, missingDomain, invalids,
-    outcomesReadiness, outcomesCapped,
+    outcomesReadiness, outcomesCapped, quantInsufficient,
+    quantReadiness, processReadiness, quantCoverage,
     classification: classification ? classification.label : null,
     classificationKey: classification ? classification.key : null,
     domains: Object.values(domains).map(d => ({ group: d.group, readiness: round(d.answeredWeight ? 100 * d.earned / d.answeredWeight : 0, 1), answered: d.answeredWeight > 0 })),

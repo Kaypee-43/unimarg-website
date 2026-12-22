@@ -109,13 +109,18 @@ async function renderPdf(p) {
   const fws = p.frameworks || [];
   const combined = fws.length > 1;
 
+  const rangeStr = (f) => (f.low != null && f.high != null) ? (Math.round(f.low) + '\u2013' + Math.round(f.high)) : '';
   const chipOf = (f) => f.status === 'scored' ? { t: f.band + (f.index != null ? '  ' + f.index + '/100' : ''), c: bandColor(f.band) }
+    : f.status === 'range' ? { t: 'Indicative range ' + rangeStr(f), c: BLUED }
+    : f.status === 'uncertain' ? { t: 'Measurable data needed', c: GOLD }
     : f.status === 'warning' ? { t: 'Critical eligibility warning', c: REDC }
     : f.status === 'review' ? { t: 'Eligibility review pending', c: GOLD }
     : f.status === 'insufficient' ? { t: 'Insufficient information', c: MUT }
     : { t: 'Observations only', c: BLUED };
   const gaugeLabel = (f) => f.status === 'scored'
     ? (f.index != null ? { l: String(f.index), s: 'of 100', pct: f.index } : { l: f.band, s: 'held', pct: 50 })
+    : f.status === 'range' ? { l: 'Range', s: rangeStr(f), pct: 0 }
+    : f.status === 'uncertain' ? { l: 'Pending', s: 'data', pct: 0 }
     : f.status === 'warning' ? { l: 'Check', s: 'eligibility', pct: 0 }
     : f.status === 'review' ? { l: 'Review', s: 'pending', pct: 0 }
     : f.status === 'insufficient' ? { l: 'More', s: 'data', pct: 0 }
@@ -162,9 +167,38 @@ async function renderPdf(p) {
     if (pr.length) for (const s of pr) { text('. ' + s, cR, yr, 9, font, BODY); yr -= 13; }
     else { text('. Add more figures to prioritise', cR, yr, 9, font, MUT); yr -= 13; }
     y = Math.min(yl, yr) - 6;
-    if (f.capped) { for (const l of wrap('Note: documentation is strong but measurable outcomes are weak by comparison, so the headline is held pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
-    // Fill space with a contextual explanation for non-scored outcomes.
-    if (f.status !== 'scored') {
+    if (f.capped) { for (const l of wrap('Note: documentation is strong but measurable performance is weak by comparison, so the headline is held pending independent verification.', font, 8, CW).slice(0, 2)) { text(l, M, y, 8, font, MUT); y -= 10; } }
+    // Space is partitioned: results with a readiness reading (scored, range, uncertain)
+    // get the preparedness split + observation; eligibility/coverage cases get the
+    // explanatory panel below. This keeps the one-page layout clear of the CTA band.
+    const hasReading = ['scored', 'range', 'uncertain'].includes(f.status);
+    // Preparedness split: measurable vs documented, reported separately.
+    if (hasReading && (f.quantReadiness != null || f.processReadiness != null)) {
+      y -= 2;
+      text('Preparedness breakdown', M, y, 9, bold, INK); y -= 13;
+      const pbw = CW - 230;
+      const prows = [];
+      if (f.quantReadiness != null) prows.push(['Quantitative preparedness' + (f.quantCoverage != null ? ' (coverage ' + f.quantCoverage + '%)' : ''), f.quantReadiness]);
+      if (f.processReadiness != null) prows.push(['Process and evidence preparedness', f.processReadiness]);
+      for (const [lab, v] of prows) {
+        text(lab, M, y - 2, 8.3, font, BODY);
+        page.drawRectangle({ x: M + 195, y: y - 3, width: pbw, height: 6, color: LINE });
+        page.drawRectangle({ x: M + 195, y: y - 3, width: pbw * Math.max(0, Math.min(100, v)) / 100, height: 6, color: BLUED });
+        rightText(Math.round(v) + '%', Wd - M, y - 2, 8.3, bold, BLUED);
+        y -= 13;
+      }
+    }
+    // Short personalised executive observation.
+    if (hasReading && f.observation) {
+      y -= 2;
+      page.drawRectangle({ x: M, y: y - 26, width: CW, height: 26, color: TINT });
+      text('Executive observation', M + 10, y - 11, 8.3, bold, INK);
+      let oy = y - 11; const ox = M + 118;
+      for (const l of wrap(f.observation, font, 8.3, CW - 128).slice(0, 2)) { text(l, ox, oy, 8.3, font, BODY); oy -= 10; }
+      y -= 32;
+    }
+    // Eligibility/coverage cases (no readiness reading) get the explanatory panel.
+    if (!hasReading) {
       const whatMap = {
         warning: 'One or more eligibility pre-conditions appear unmet on the information given. A headline readiness band is not shown until eligibility is confirmed. The points below are the conditions a specialist should verify first.',
         review: 'Eligibility could not be confirmed from the information provided, so no headline band is shown. A specialist review will establish whether the institution qualifies before a readiness view is meaningful.',
@@ -205,13 +239,14 @@ async function renderPdf(p) {
   // ---- CTA band with button + QR ----
   let fy = 196;
   page.drawRectangle({ x: M, y: fy - 2, width: CW, height: 92, color: TINT, borderColor: LINE, borderWidth: 1 });
-  text('Ready for the full picture?', M + 16, fy + 72, 12, bold, INK);
+  text('Take the Next Step Towards Institutional Excellence', M + 16, fy + 72, 12, bold, INK);
   for (const [i, l] of wrap('A UniMarg As-Is Study gives criterion-wise analysis, documentary verification and a customised improvement roadmap, built from a full review of your institution.', font, 8.6, CW - 170).entries())
     text(l, M + 16, fy + 56 - i * 11, 8.6, font, BODY);
   // button
-  const btnW = 168, btnH = 26, btnX = M + 16, btnY = fy + 12;
+  const btnLabel = 'Request a Professional As-Is Study';
+  const btnW = 228, btnH = 26, btnX = M + 16, btnY = fy + 12;
   page.drawRectangle({ x: btnX, y: btnY, width: btnW, height: btnH, color: BLUED });
-  text('Book a consultation', btnX + (btnW - bold.widthOfTextAtSize('Book a consultation', 10)) / 2, btnY + 8, 10, bold, rgb(1, 1, 1));
+  text(btnLabel, btnX + (btnW - bold.widthOfTextAtSize(btnLabel, 10)) / 2, btnY + 8, 10, bold, rgb(1, 1, 1));
   link(btnX, btnY, btnW, btnH, CTA_URL);
   // QR
   try {

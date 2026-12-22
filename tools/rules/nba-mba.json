@@ -100,11 +100,13 @@
    "id": 12,
    "domain": "5 Students",
    "subdomain": "5 Students",
-   "label": "How many of an admitted batch were placed, went on to higher study, or became self-employed?",
-   "inputType": "count2",
-   "hint": "NBA divides placement by students admitted in the first year, not by eligible or final-year graduates. Enter both counts; we calculate the rate.",
-   "numLabel": "Graduates placed, in higher study, or self-employed (most recent completed batch)",
-   "denLabel": "Students admitted in the first year of that batch"
+   "label": "How did an admitted batch progress: placement, higher study and entrepreneurship?",
+   "inputType": "placement",
+   "hint": "NBA combines placement, higher study and entrepreneurship as (X + Y + 1.2*Z) / N, where N is students admitted in the first year. Enter each count; entrepreneurs are weighted slightly higher. Do not double-count a student.",
+   "xLabel": "Students placed in employment (most recent completed batch)",
+   "yLabel": "Students progressing to higher education",
+   "zLabel": "Students turned entrepreneur (management-related)",
+   "nLabel": "Students admitted in the first year of that batch"
   },
   {
    "id": 13,

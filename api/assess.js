@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { compute, computeGate, prettyDomain } = require('./_engine.js');
+const { compute, computeGate, prettyDomain, bandOf } = require('./_engine.js');
 const { sign } = require('./_gate.js');
 
 const FUNCTION_ENDPOINT = 'https://zpbfztddhneymyvdnyav.supabase.co/functions/v1/bd-capture-lead';
@@ -46,33 +46,57 @@ function present(slug, res, gate) {
   };
   const pretty = prettyDomain;
   const prettyDomains = res.domains.map(d => ({ group: pretty(d.group), readiness: d.readiness, answered: d.answered }));
+  const topStrength = (res.strengths[0] ? pretty(res.strengths[0]) : null);
+  const topPriority = (res.priorities[0] ? pretty(res.priorities[0]) : null);
   const out = {
     framework: res.framework, category: res.category, slug,
     coverage: res.coverage, release: res.release,
     domains: prettyDomains, priorities: res.priorities.map(pretty), strengths: res.strengths.map(pretty),
     gateCode: gate.code, gateWarnings: gate.warnings, gateUnresolved: gate.unresolved,
     advisoryEligibility: !!gate.advisoryEligibility,
-    outcomesCapped: !!res.outcomesCapped, outcomesReadiness: res.outcomesReadiness,
-    showNumber: false, band: null, index: null, status: '', potential: '',
+    quantReadiness: res.quantReadiness, processReadiness: res.processReadiness, quantCoverage: res.quantCoverage,
+    low: res.low, high: res.high,
+    outcomesCapped: !!res.outcomesCapped, quantInsufficient: !!res.quantInsufficient, outcomesReadiness: res.outcomesReadiness,
+    showNumber: false, band: null, index: null, status: '', potential: '', observation: '',
   };
-  if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; return out; }
-  if (gate.code === 1) { out.status = 'review'; out.potential = potentialOf(res.index, res.release); return out; }
+  const obs = (s) => { out.observation = s; };
+  if (gate.code === 0) { out.status = 'warning'; out.potential = 'Requires expert evaluation'; obs('Eligibility pre-conditions appear unmet; confirm these before a readiness view is meaningful.'); return out; }
+  if (gate.code === 1) { out.status = 'review'; out.potential = potentialOf(res.index, res.release); obs('Eligibility could not be confirmed from the information given; a specialist review is the next step.'); return out; }
   // gate clear
-  if (res.release === 'insufficient') { out.status = 'insufficient'; out.potential = 'Requires expert evaluation'; return out; }
-  if (res.release === 'observations' || res.straddle || res.missingDomain) {
-    out.status = 'observations'; out.potential = potentialOf(res.index, res.release); return out;
+  if (res.release === 'insufficient') { out.status = 'insufficient'; out.potential = 'Requires expert evaluation'; obs('Coverage is too low for a reliable indication; completing more fields will produce a fuller view.'); return out; }
+  if (res.release === 'observations' || res.missingDomain) {
+    out.status = 'observations'; out.potential = potentialOf(res.index, res.release);
+    obs('This is a preliminary view; completing more fields will produce a scored result.'); return out;
   }
-  // Outcomes floor: show the held band without the number.
+  // Not enough measurable data to confirm a high band (uncertainty, not poor performance).
+  if (res.quantInsufficient) {
+    out.status = 'uncertain'; out.showNumber = false; out.band = null; out.index = null;
+    out.potential = 'Process readiness is strong, but measurable data is too thin to confirm a headline band';
+    obs('Documentation is well ahead of the measurable data provided. More figures on admissions, faculty and outcomes would confirm the headline.');
+    return out;
+  }
+  // Outcomes floor: documented processes ahead of weak measurable performance.
   if (res.outcomesCapped) {
     out.status = 'scored'; out.showNumber = false; out.band = res.classification;
     out.index = null; out.limitedCoverage = res.release === 'limited';
-    out.potential = 'Measurable outcomes are weak relative to documented processes; headline held pending verification';
+    out.potential = 'Measurable performance is weak relative to documented processes; headline held pending verification';
+    obs('Your documentation is ahead of your measurable performance. That gap is where an independent As-Is Study adds the most.');
+    return out;
+  }
+  // Uncertainty range: the possible range crosses a classification boundary.
+  if (res.straddle) {
+    out.status = 'range'; out.showNumber = false; out.band = null; out.index = null;
+    out.rangeBands = [...new Set([bandOf(res.low).label, bandOf(res.high).label])];
+    out.potential = 'Indicative range crosses a classification boundary; headline band withheld';
+    obs('Your indicative range spans ' + out.rangeBands.join(' and ') + '. Completing more fields will settle which band applies.');
     return out;
   }
   // limited or full coverage, firm band allowed
   out.status = 'scored'; out.showNumber = true; out.band = res.classification;
   out.index = res.index; out.limitedCoverage = res.release === 'limited';
   out.potential = potentialOf(res.index, res.release);
+  obs((topStrength ? topStrength + ' is your strongest area' : 'Your reported areas are broadly even') +
+      (topPriority ? ', and ' + topPriority + ' is the clearest priority.' : '.'));
   return out;
 }
 
@@ -179,15 +203,29 @@ module.exports = async function handler(req, res) {
   }
 
   const now = Math.floor(Date.now() / 1000);
-  const payload = { rid, date: dateStr, institution, city, state, ver: 'Option B 0.1',
-    frameworks: results.map(r => ({ fw: r.framework, cat: r.category, status: r.status,
-      band: r.band, index: r.showNumber ? r.index : null, coverage: r.coverage,
-      potential: r.potential, priorities: r.priorities, strengths: r.strengths,
-      warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility,
-      capped: !!r.outcomesCapped,
-      domains: (r.domains || []).filter(d => d.answered).slice(0, 6).map(d => ({ group: d.group, readiness: d.readiness, answered: d.answered })) })),
-    iat: now, exp: now + RESULT_TTL };
+  const payload = Object.assign(reportPayload({ rid, date: dateStr, institution, city, state }, results),
+    { iat: now, exp: now + RESULT_TTL });
   const token = sign(payload, secret);
   res.setHeader('Set-Cookie', `um_result=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${RESULT_TTL}`);
   res.status(200).json({ ok: true, rid, date: dateStr, institution, results, token, test: !isProd });
 };
+
+// Build the signed-cookie / PDF payload from engine results. Shared by the handler
+// and by the offline sample generator so both use one code path.
+function reportPayload(meta, results) {
+  return {
+    rid: meta.rid, date: meta.date, institution: meta.institution, city: meta.city, state: meta.state,
+    ver: 'Option B 0.1',
+    frameworks: results.map(r => ({ fw: r.framework, cat: r.category, status: r.status,
+      band: r.band, index: r.showNumber ? r.index : null, coverage: r.coverage,
+      potential: r.potential, priorities: r.priorities, strengths: r.strengths,
+      warnings: r.gateWarnings, limited: !!r.limitedCoverage, advisory: r.advisoryEligibility,
+      capped: !!r.outcomesCapped, quantInsufficient: !!r.quantInsufficient,
+      low: r.low, high: r.high, rangeBands: r.rangeBands || null,
+      quantReadiness: r.quantReadiness, processReadiness: r.processReadiness, quantCoverage: r.quantCoverage,
+      observation: r.observation || '',
+      domains: (r.domains || []).filter(d => d.answered).slice(0, 6).map(d => ({ group: d.group, readiness: d.readiness, answered: d.answered })) })),
+  };
+}
+module.exports.present = present;
+module.exports.reportPayload = reportPayload;

@@ -4,29 +4,105 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "www.unimarg.in" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.unimarg.in"
+        }
+      ],
       "destination": "https://unimarg.in/$1",
       "permanent": true
     },
-    { "source": "/employee", "destination": "https://unimarg-workflow.vercel.app/", "permanent": false },
-    { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/index", "destination": "/", "permanent": true },
-    { "source": "/service", "destination": "/services.html", "permanent": true },
-    { "source": "/about-us", "destination": "/about.html", "permanent": true },
-    { "source": "/contact-us", "destination": "/contact.html", "permanent": true },
-    { "source": "/case-studies.html", "destination": "/knowledge-centre.html", "permanent": true },
-    { "source": "/case-studies", "destination": "/knowledge-centre.html", "permanent": true },
-
-    { "source": "/docs/rajasthan-private-university-guidelines-2007.pdf", "destination": "/kc-establishing-private-university-rajasthan.html", "permanent": true },
-    { "source": "/docs/rajasthan-private-universities-repeal-act-2007.pdf", "destination": "/kc-establishing-private-university-rajasthan.html", "permanent": true },
-    { "source": "/docs/mp-private-university-act-2007.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
-    { "source": "/docs/mp-private-university-amendment-act-2026.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
-    { "source": "/docs/mp-private-university-rules-amendment-2026.pdf", "destination": "/kc-establishing-private-university-madhya-pradesh.html", "permanent": true },
-    { "source": "/docs/chhattisgarh-private-universities-act-2005.pdf", "destination": "/kc-establishing-private-university-chhattisgarh.html", "permanent": true },
-    { "source": "/docs/chhattisgarh-private-universities-amendment-bill-2026.pdf", "destination": "/kc-establishing-private-university-chhattisgarh.html", "permanent": true },
-    { "source": "/docs/gujarat-private-universities-act-2009.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true },
-    { "source": "/docs/gujarat-private-universities-rules-2020.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true },
-    { "source": "/docs/gujarat-private-universities-amendment-rules-2026.pdf", "destination": "/kc-establishing-private-university-gujarat.html", "permanent": true }
+    {
+      "source": "/employee",
+      "destination": "https://unimarg-workflow.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/service",
+      "destination": "/services.html",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies.html",
+      "destination": "/knowledge-centre.html",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies",
+      "destination": "/knowledge-centre.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/rajasthan-private-university-guidelines-2007.pdf",
+      "destination": "/kc-establishing-private-university-rajasthan.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/rajasthan-private-universities-repeal-act-2007.pdf",
+      "destination": "/kc-establishing-private-university-rajasthan.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/mp-private-university-act-2007.pdf",
+      "destination": "/kc-establishing-private-university-madhya-pradesh.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/mp-private-university-amendment-act-2026.pdf",
+      "destination": "/kc-establishing-private-university-madhya-pradesh.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/mp-private-university-rules-amendment-2026.pdf",
+      "destination": "/kc-establishing-private-university-madhya-pradesh.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/chhattisgarh-private-universities-act-2005.pdf",
+      "destination": "/kc-establishing-private-university-chhattisgarh.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/chhattisgarh-private-universities-amendment-bill-2026.pdf",
+      "destination": "/kc-establishing-private-university-chhattisgarh.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/gujarat-private-universities-act-2009.pdf",
+      "destination": "/kc-establishing-private-university-gujarat.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/gujarat-private-universities-rules-2020.pdf",
+      "destination": "/kc-establishing-private-university-gujarat.html",
+      "permanent": true
+    },
+    {
+      "source": "/docs/gujarat-private-universities-amendment-rules-2026.pdf",
+      "destination": "/kc-establishing-private-university-gujarat.html",
+      "permanent": true
+    }
   ],
   "headers": [
     {
@@ -36,9 +112,18 @@
           "key": "Strict-Transport-Security",
           "value": "max-age=63072000; includeSubDomains; preload"
         },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
@@ -47,42 +132,78 @@
     },
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "(?<preview>.*\\.vercel\\.app)" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<preview>.*\\.vercel\\.app)"
+        }
+      ],
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
       "source": "/tools/run.html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/api/report",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/(.*)\\.(png|jpg|jpeg|gif|svg|webp|avif|ico|woff|woff2)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*)\\.(css|js)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
       ]
     },
     {
       "source": "/(.*)\\.(html|xml|txt)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron-cleanup",
+      "schedule": "0 3 * * *"
     }
   ]
 }
