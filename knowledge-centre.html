@@ -41,6 +41,16 @@ gtag('config', 'G-KMBP1VBRB7');
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=20260909">
 
+<style>
+/* Knowledge Centre hub, page-scoped */
+.kc-hub-intro{font-size:1.08rem;line-height:1.7;color:var(--body);max-width:44em;margin:0 0 40px}
+.kc-group{margin-bottom:12px}
+.kc-group+.kc-group{margin-top:48px}
+.kc-group-head{font-family:var(--display);font-weight:700;font-size:1.22rem;color:var(--ink);margin:0 0 8px}
+.kc-group-lead{line-height:1.7;color:var(--body);max-width:44em;margin:0 0 24px}
+.kc-hub-intro a,.kc-group-lead a{color:var(--blue-dark);font-weight:600}
+</style>
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,7 +69,26 @@ gtag('config', 'G-KMBP1VBRB7');
       "name": "UniMarg Knowledge Centre: Setup & Accreditation Guides",
       "isPartOf": { "@id": "https://unimarg.in/#website" },
       "about": { "@id": "https://unimarg.in/#organization" },
-      "inLanguage": "en-IN"
+      "inLanguage": "en-IN",
+      "hasPart": { "@id": "https://unimarg.in/knowledge-centre.html#guides" }
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://unimarg.in/knowledge-centre.html#guides",
+      "name": "UniMarg Knowledge Centre guides",
+      "description": "Decision-maker guides on establishing a university or institute, accreditation, ranking and higher education policy in India.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 8,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Setting up a new management institute in India", "url": "https://unimarg.in/kc-new-management-institute-india.html" },
+        { "@type": "ListItem", "position": 2, "name": "How to establish a private university in Gujarat", "url": "https://unimarg.in/kc-establishing-private-university-gujarat.html" },
+        { "@type": "ListItem", "position": 3, "name": "How to establish a private university in Madhya Pradesh", "url": "https://unimarg.in/kc-establishing-private-university-madhya-pradesh.html" },
+        { "@type": "ListItem", "position": 4, "name": "How to establish a private university in Chhattisgarh", "url": "https://unimarg.in/kc-establishing-private-university-chhattisgarh.html" },
+        { "@type": "ListItem", "position": 5, "name": "How to establish a private university in Rajasthan", "url": "https://unimarg.in/kc-establishing-private-university-rajasthan.html" },
+        { "@type": "ListItem", "position": 6, "name": "Deemed university vs state private university", "url": "https://unimarg.in/kc-deemed-university-vs-state-private-university.html" },
+        { "@type": "ListItem", "position": 7, "name": "The NAAC SSR and accreditation, as it works now", "url": "https://unimarg.in/kc-naac-ssr-accreditation.html" },
+        { "@type": "ListItem", "position": 8, "name": "NEP 2020 implementation for institutions", "url": "https://unimarg.in/kc-nep-2020-implementation.html" }
+      ]
     }
   ]
 }
@@ -103,73 +132,87 @@ gtag('config', 'G-KMBP1VBRB7');
 <section id="guides">
   <div class="wrap">
     <h2 class="cs-head">Guides</h2>
-    <div class="cs-grid">
+    <p class="kc-hub-intro">Practical, decision-maker guides written by the UniMarg team from live project work. They are grouped below by the questions promoters, trustees and institutional leaders bring to us most often: how to establish a university or institute, and how to prepare for accreditation, ranking and policy change. For advice mapped to a specific project, see our <a href="services.html">advisory services</a>.</p>
 
-      <a class="cs-card reveal" href="kc-new-management-institute-india.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>Setting up a new management institute in India</h3>
-        <p>AICTE has approved 5.14 lakh management seats for 2026-27, yet about a third go unfilled. A data-led guide for promoters and trusts: what the supply and demand numbers mean, and what separates the B-schools that fill from the ones that do not.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+    <div class="kc-group">
+      <h3 class="kc-group-head">Establishing a university or institute</h3>
+      <p class="kc-group-lead">State-by-state pathways and route choices for setting up a new private university or institute, from the sponsoring body and project report through land, State approval and UGC recognition. These guides sit alongside our <a href="institutional-establishment.html">institutional establishment</a> practice.</p>
+      <div class="cs-grid">
 
-      <a class="cs-card reveal" href="kc-establishing-private-university-gujarat.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>How to establish a private university in Gujarat</h3>
-        <p>The end-to-end pathway for promoters and trusts: sponsoring body, feasibility and project report, land and infrastructure, the State approval route, and UGC recognition, in the order they actually happen.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-new-management-institute-india.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>Setting up a new management institute in India</h3>
+          <p>AICTE has approved 5.14 lakh management seats for 2026-27, yet about a third go unfilled. A data-led guide for promoters and trusts: what the supply and demand numbers mean, and what separates the B-schools that fill from the ones that do not.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-establishing-private-university-madhya-pradesh.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>How to establish a private university in Madhya Pradesh</h3>
-        <p>The pathway for promoters and trusts under the state Act, updated for the July 2026 reform that removed the land, built-up and endowment minimums: who can apply, the Regulatory Commission route, and how the university is established.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-establishing-private-university-gujarat.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>How to establish a private university in Gujarat</h3>
+          <p>The end-to-end pathway for promoters and trusts: sponsoring body, feasibility and project report, land and infrastructure, the State approval route, and UGC recognition, in the order they actually happen.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-establishing-private-university-chhattisgarh.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>How to establish a private university in Chhattisgarh</h3>
-        <p>The pathway for promoters and trusts under the 2005 Act, after the 2026 amendment removed the fixed land area and the endowment deposit: who can apply, the Commission route to the Schedule, land and cost, and the new Reserve Fund.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-establishing-private-university-madhya-pradesh.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>How to establish a private university in Madhya Pradesh</h3>
+          <p>The pathway for promoters and trusts under the state Act, updated for the July 2026 reform that removed the land, built-up and endowment minimums: who can apply, the Regulatory Commission route, and how the university is established.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-deemed-university-vs-state-private-university.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>Deemed university vs state private university</h3>
-        <p>Deemed status recognises an institution that already exists; a state private university is created by a state Act. Which route is actually open to a promoter, the narrow distinct-category exception, and how the two compare.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-establishing-private-university-chhattisgarh.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>How to establish a private university in Chhattisgarh</h3>
+          <p>The pathway for promoters and trusts under the 2005 Act, after the 2026 amendment removed the fixed land area and the endowment deposit: who can apply, the Commission route to the Schedule, land and cost, and the new Reserve Fund.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-nep-2020-implementation.html">
-        <span class="eb">Compliance &middot; Guide</span>
-        <h3>NEP 2020 implementation for institutions</h3>
-        <p>What the National Education Policy actually changes for a university or college: the four-year degree with multiple entry and exit, the Academic Bank of Credits and credit framework, dual degrees and biannual admissions, and a practical sequence for aligning, run together with accreditation.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-establishing-private-university-rajasthan.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>How to establish a private university in Rajasthan</h3>
+          <p>The pathway for promoters and trusts under the 2007 state guidelines, after the 2005 Act was repealed: who can apply, the 30 acre land and endowment conditions, the Letter of Intent route, and establishment by a dedicated Act of the State Legislature.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-naac-ssr-accreditation.html">
-        <span class="eb">Accreditation &middot; Guide</span>
-        <h3>The NAAC SSR and accreditation, as it works now</h3>
-        <p>What the Self-Study Report is, how the accreditation process runs around it, the seven criteria, and what the move to binary accreditation and maturity-based graded levels changes, with the still-unsettled detail marked honestly.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+        <a class="cs-card reveal" href="kc-deemed-university-vs-state-private-university.html">
+          <span class="eb">Establishment &middot; Guide</span>
+          <h3>Deemed university vs state private university</h3>
+          <p>Deemed status recognises an institution that already exists; a state private university is created by a state Act. Which route is actually open to a promoter, the narrow distinct-category exception, and how the two compare.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
 
-      <a class="cs-card reveal" href="kc-establishing-private-university-rajasthan.html">
-        <span class="eb">Establishment &middot; Guide</span>
-        <h3>How to establish a private university in Rajasthan</h3>
-        <p>The pathway for promoters and trusts under the 2007 state guidelines, after the 2005 Act was repealed: who can apply, the 30 acre land and endowment conditions, the Letter of Intent route, and establishment by a dedicated Act of the State Legislature.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
+      </div>
+    </div>
 
-      <!-- GUIDE CARD TEMPLATE: duplicate this block per new guide, update href, eyebrow, heading and summary.
-      <a class="cs-card reveal" href="kc-naac-ssr-cycle.html">
-        <span class="eb">Accreditation &middot; Guide</span>
-        <h3>Headline of the guide</h3>
-        <p>One or two sentence summary of the guide.</p>
-        <span class="cs-more">Read the guide &rarr;</span>
-      </a>
-      -->
+    <div class="kc-group">
+      <h3 class="kc-group-head">Accreditation, ranking and policy</h3>
+      <p class="kc-group-lead">What the current accreditation and policy frameworks ask of an institution, and how to align in practice. These guides sit alongside our <a href="accreditation-regulatory-approvals.html">recognition, accreditation and regulatory approvals</a> practice.</p>
+      <div class="cs-grid">
 
+        <a class="cs-card reveal" href="kc-naac-ssr-accreditation.html">
+          <span class="eb">Accreditation &middot; Guide</span>
+          <h3>The NAAC SSR and accreditation, as it works now</h3>
+          <p>What the Self-Study Report is, how the accreditation process runs around it, the seven criteria, and what the move to binary accreditation and maturity-based graded levels changes, with the still-unsettled detail marked honestly.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
+
+        <a class="cs-card reveal" href="kc-nep-2020-implementation.html">
+          <span class="eb">Compliance &middot; Guide</span>
+          <h3>NEP 2020 implementation for institutions</h3>
+          <p>What the National Education Policy actually changes for a university or college: the four-year degree with multiple entry and exit, the Academic Bank of Credits and credit framework, dual degrees and biannual admissions, and a practical sequence for aligning, run together with accreditation.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
+
+        <!-- GUIDE CARD TEMPLATE: duplicate this block in the matching group per new guide, update href, eyebrow, heading and summary.
+        <a class="cs-card reveal" href="kc-naac-ssr-cycle.html">
+          <span class="eb">Accreditation &middot; Guide</span>
+          <h3>Headline of the guide</h3>
+          <p>One or two sentence summary of the guide.</p>
+          <span class="cs-more">Read the guide &rarr;</span>
+        </a>
+        -->
+
+      </div>
     </div>
   </div>
 </section>
