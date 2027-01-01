@@ -40,6 +40,7 @@ Seven advisory practices, each with a dedicated page:
 - [Education Consultants in Ahmedabad](https://unimarg.in/education-consultants-ahmedabad.html): local overview of the firm and its services in Ahmedabad
 - [Clients](https://unimarg.in/clients.html): client institutions and engagement types
 - [Knowledge Centre](https://unimarg.in/knowledge-centre.html): hub for guides and case studies
+- [Regulatory Updates](https://unimarg.in/regulatory-updates.html): dated notes on official notifications, rules and gazette changes affecting institutions in India
 - [About](https://unimarg.in/about.html): story, vision and mission, principles, leadership
 - [Contact](https://unimarg.in/contact.html): address, phone, email, enquiry form
 
@@ -53,6 +54,12 @@ Seven advisory practices, each with a dedicated page:
 - [Deemed university vs state private university](https://unimarg.in/kc-deemed-university-vs-state-private-university.html): which route applies to a project, and why
 - [NEP 2020 implementation for institutions](https://unimarg.in/kc-nep-2020-implementation.html): the four-year degree, multiple entry and exit, the Academic Bank of Credits and credit framework, and how to align in practice
 - [The NAAC SSR and accreditation](https://unimarg.in/kc-naac-ssr-accreditation.html): what the Self-Study Report is, the seven criteria and the process, and the move to binary accreditation and maturity-based graded levels
+
+## Regulatory Updates
+
+Short, dated notes on official notifications, rules and gazette changes that affect establishing, recognising and accrediting institutions in India, tracked across UGC, AICTE and the higher education departments and gazettes of the states UniMarg works in (Gujarat, Madhya Pradesh, Rajasthan, Chhattisgarh).
+
+- [Gujarat notifies a Uniform Model First Statutes for Private Universities, 2026](https://unimarg.in/ru-gujarat-model-first-statutes-2026.html): the Gujarat Education Department has notified a standard model statute private universities can adapt for the First Statutes they submit for State approval under section 26 of the Gujarat Private Universities Act, 2009; notification dated 16 September 2026
 
 ## Case studies
 
