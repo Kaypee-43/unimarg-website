@@ -2,7 +2,8 @@
 // GET serves our stored copy, or redirects to the official one if none is stored.
 // POST stores a copy, and accepts only the exact file whose sha256 is listed below,
 // so it needs no key. The e-Gazette site refuses cloud servers, so the file is sent
-// here from a browser. Files over 4.5 MB exceed Vercel's request limit.
+// here from a browser, cut at the last %%EOF: e-Gazette appends a changing HTML page
+// after the PDF, which would change the checksum. Files over 4.5 MB exceed Vercel's limit.
 const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
 const { get, put } = require('@vercel/blob');
@@ -10,7 +11,7 @@ const { get, put } = require('@vercel/blob');
 const GAZETTES = {
   'gujarat-uniform-model-first-statutes-2026': {
     url: 'https://egazette.gujarat.gov.in/ViewPdf2.aspx?docid=20260925111443685.pdf&cdbid=3867f42c1837cb2e37f5270c5d73509b&contentType=application/pdf',
-    sha256: 'bce66587dd79dfaf9c341b55d6d2d978114f25a3ba14118819296b5396ff92ec'
+    sha256: '6b91cabb25f2bedb98008077d2bcd322a0097773493baf4f2bb301c4ef3367db'
   }
 };
 
