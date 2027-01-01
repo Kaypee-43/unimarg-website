@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
-  "functions": { "api/gazette.js": { "regions": ["bom1"], "maxDuration": 60 } },
   "rewrites": [
     { "source": "/gazettes/:slug.pdf", "destination": "/api/gazette?slug=:slug" }
   ],

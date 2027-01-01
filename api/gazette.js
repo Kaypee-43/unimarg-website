@@ -1,8 +1,8 @@
 // Serves the original gazette behind each Regulatory Update at /gazettes/<slug>.pdf.
-// First request: fetch from the official site, check it, keep a copy in Blob.
-// Later requests: served from our copy. Runs in Mumbai (see vercel.json) because
-// the Gujarat e-Gazette site resets connections from outside India.
-// New update: add one line here. No manual download or upload.
+// GET serves our stored copy, or redirects to the official one if none is stored.
+// POST stores a copy, and accepts only the exact file whose sha256 is listed below,
+// so it needs no key. The e-Gazette site refuses cloud servers, so the file is sent
+// here from a browser. Files over 4.5 MB exceed Vercel's request limit.
 const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
 const { get, put } = require('@vercel/blob');
@@ -21,33 +21,30 @@ module.exports = async function handler(req, res) {
   if (!doc) { res.status(404).send('Not found'); return; }
 
   const key = 'gazettes/' + slug + '.pdf';
-  const send = (body, from) => {
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `${q.has('download') ? 'attachment' : 'inline'}; filename="${slug}.pdf"`);
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000');
-    res.setHeader('X-Gazette-Source', from);
-    body.pipe(res);
-  };
+
+  if (req.method === 'POST') {
+    const parts = [];
+    for await (const c of req) parts.push(c);
+    const pdf = Buffer.concat(parts);
+    if (crypto.createHash('sha256').update(pdf).digest('hex') !== doc.sha256) { res.status(400).send('Not the listed file'); return; }
+    await put(key, pdf, { access: 'private', contentType: 'application/pdf', allowOverwrite: true });
+    res.status(200).send('Stored');
+    return;
+  }
 
   try {
     const hit = await get(key, { access: 'private' });
-    if (hit && hit.statusCode === 200) { send(Readable.fromWeb(hit.stream), 'stored'); return; }
+    if (hit && hit.statusCode === 200) {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `${q.has('download') ? 'attachment' : 'inline'}; filename="${slug}.pdf"`);
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      Readable.fromWeb(hit.stream).pipe(res);
+      return;
+    }
   } catch (e) { console.error('gazette store read', slug, e.message); }
 
-  try {
-    const r = await fetch(doc.url, { signal: AbortSignal.timeout(25000) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const pdf = Buffer.from(await r.arrayBuffer());
-    const sha = crypto.createHash('sha256').update(pdf).digest('hex');
-    if (sha !== doc.sha256) throw new Error('checksum mismatch ' + sha);
-    await put(key, pdf, { access: 'private', contentType: 'application/pdf', allowOverwrite: true })
-      .catch((e) => console.error('gazette store write', slug, e.message));
-    send(Readable.from([pdf]), 'official');
-  } catch (e) {
-    // Never a dead link: fall back to the official copy.
-    console.error('gazette fetch', slug, e.message, e.cause && e.cause.code);
-    res.setHeader('Cache-Control', 'no-store');
-    res.writeHead(302, { Location: doc.url });
-    res.end();
-  }
+  // Never a dead link: fall back to the official copy.
+  res.setHeader('Cache-Control', 'no-store');
+  res.writeHead(302, { Location: doc.url });
+  res.end();
 };
