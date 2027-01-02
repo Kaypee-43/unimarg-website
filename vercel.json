@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/gazettes/:slug.pdf", "destination": "/api/gazette?slug=:slug" }
+  ],
   "redirects": [
     {
       "source": "/(.*)",
